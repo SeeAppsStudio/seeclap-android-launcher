@@ -47,7 +47,6 @@ private fun isVod(type: Int) = type == PreviewPrograms.TYPE_MOVIE ||
     type == PreviewPrograms.TYPE_TV_SERIES || type == PreviewPrograms.TYPE_TV_EPISODE
 
 private fun cardAspect(pkg: String, type: Int, code: Int?): Float {
-    if (SeeClap.isSeeClap(pkg) && isVod(type)) return 2f / 3
     if (pkg == YOUTUBE_TV) return 16f / 9
     return when (code) {
         PreviewPrograms.ASPECT_RATIO_16_9 -> 16f / 9

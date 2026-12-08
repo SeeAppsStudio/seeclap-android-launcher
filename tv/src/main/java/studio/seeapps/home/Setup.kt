@@ -17,7 +17,8 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
 
     private enum class Step { WELCOME, THEME, SEECLAP, FAVORITES, HOME, REMOTE, CLEAN, DONE }
 
-    private val flow = Step.values().filterNot { !BuildConfig.HOME_GUARD && it == Step.REMOTE }
+    private val flow = Step.values().filterNot { it == Step.REMOTE && HomeWatch.available }
+    private fun after(step: Step) = flow[flow.indexOf(step) + 1]
     private val prefs = Prefs.get(act)
     private var step = Step.WELCOME
     private val counter = act.themeLabel(22, Ui.medium, 0.55f).apply { gravity = Gravity.CENTER }
@@ -32,7 +33,8 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
 
     private val steps = act.themeLabel(30, Ui.medium, 0.92f, lines = 4).apply { setLineSpacing(Ui.pxf(16), 1f) }
     private val note = act.label(26, Ui.semibold, noteColor, 0f, 2).apply { gravity = Gravity.CENTER }
-    private var openedAccessibility = false
+
+    private var openedGuardPage = false
     private val content = FrameLayout(act).apply { clipChildren = true }
     private val buttons = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; clipChildren = false }
     private val buttonViews = ArrayList<Pill>()
@@ -69,7 +71,7 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
     private fun s(id: Int) = act.getString(id)
 
     private fun show(next: Step) {
-        if (BuildConfig.HOME_GUARD && step == Step.REMOTE && next != Step.REMOTE) HomeGuardService.learner = null
+        if (step == Step.REMOTE && next != Step.REMOTE) HomeGuardService.learner = null
         step = next
         val total = flow.size - 2
         val index = flow.indexOf(next)
@@ -86,11 +88,10 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
             Step.SEECLAP -> seeclapStep()
             Step.FAVORITES -> favoritesStep()
             Step.HOME -> homeStep()
-            Step.REMOTE -> if (BuildConfig.HOME_GUARD) remoteStep()
+            Step.REMOTE -> remoteStep()
             Step.CLEAN -> page("clean", R.string.setup_clean_title, s(R.string.setup_clean_text),
                 listOf(s(R.string.clean_now) to { DeepClean(act).start() }, s(R.string.next) to { show(Step.DONE) }))
-            Step.DONE -> page("check", R.string.setup_done_title,
-                s(if (!BuildConfig.HOME_GUARD && !HomeButton.isDefault(act)) R.string.setup_home_open_from_apps else R.string.setup_done_text),
+            Step.DONE -> page("check", R.string.setup_done_title, s(R.string.setup_done_text),
                 listOf(s(R.string.go_home) to { act.endSetup() }))
         }
         alpha = 0.6f
@@ -246,39 +247,51 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
             HomeButton.isDefault(act) || HomeButton.guardEnabled(act) -> {
                 subtitle.text = s(R.string.setup_home_ready)
                 status.text = s(R.string.setup_home_try)
-                setButtons(listOf(s(R.string.next) to { show(if (BuildConfig.HOME_GUARD) Step.REMOTE else Step.CLEAN) }))
+                setButtons(listOf(s(R.string.next) to { show(after(Step.HOME)) }))
             }
             HomeButton.canAskRole(act) -> {
                 subtitle.text = s(R.string.setup_home_role)
                 setButtons(listOf(
                     s(R.string.choose_home) to { if (!HomeButton.askRole(act, 42)) HomeButton.openHomeSettings(act) },
-                    s(R.string.later) to { show(if (BuildConfig.HOME_GUARD) Step.REMOTE else Step.CLEAN) },
+                    s(R.string.later) to { show(after(Step.HOME)) },
                 ))
             }
-            !BuildConfig.HOME_GUARD -> {
-                subtitle.text = s(R.string.setup_home_open_from_apps)
+            HomeWatch.available -> {
+                subtitle.text = s(R.string.setup_home_guard)
+                steps.text = s(R.string.setup_watch_steps)
+                val other = HomeButton.otherGuard(act)
+                note.text = when {
+                    other != null -> act.getString(R.string.other_guard_text, other)
+                    openedGuardPage -> s(R.string.setup_home_not_yet)
+                    else -> ""
+                }
                 setButtons(listOf(
-                    s(R.string.choose_home) to {
-                        if (!HomeButton.openHomeSettings(act)) act.toast(s(R.string.cannot_open))
+                    s(R.string.open_overlay) to {
+                        openedGuardPage = true
+                        if (!HomeWatch.openPermission(act)) act.toast(s(R.string.cannot_open))
                     },
-                    s(R.string.next) to { show(Step.CLEAN) },
+                    s(R.string.later) to { show(after(Step.HOME)) },
                 ))
             }
             else -> {
+                val restricted = Build.VERSION.SDK_INT >= 33 && SeeClap.installerOf(act, act.packageName) != SeeClap.PLAY_STORE
                 subtitle.text = s(R.string.setup_home_guard)
                 steps.text = s(R.string.setup_home_steps)
                 val other = HomeButton.otherGuard(act)
                 note.text = when {
                     other != null -> act.getString(R.string.setup_home_other_guard, other)
-                    openedAccessibility -> s(R.string.setup_home_not_yet)
+                    openedGuardPage -> s(R.string.setup_home_not_yet) + if (restricted) "\n" + s(R.string.setup_home_restricted) else ""
                     else -> ""
                 }
-                setButtons(listOf(
-                    s(R.string.open_accessibility) to {
-                        act.requestGuard { openedAccessibility = true }
-                    },
-                    s(R.string.later) to { show(Step.REMOTE) },
-                ))
+                setButtons(buildList {
+                    add(s(R.string.open_accessibility) to {
+                        act.requestGuard { openedGuardPage = true }
+                    })
+                    if (BuildConfig.SITE) add(s(R.string.by_debug) to {
+                        act.requestGuard(viaDebug = true) { openedGuardPage = true }
+                    })
+                    add(s(R.string.later) to { show(after(Step.HOME)) })
+                })
             }
         }
     }
@@ -343,7 +356,7 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
     fun onResumeSetup() {
         when (step) {
             Step.HOME -> homeStep()
-            Step.REMOTE -> if (BuildConfig.HOME_GUARD) remoteStep()
+            Step.REMOTE -> remoteStep()
             Step.SEECLAP -> if (SeeClap.installedPackage(act) != null) seeclapStep()
             else -> {}
         }

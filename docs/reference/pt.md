@@ -6,7 +6,7 @@ Numa TV ou box com Android TV 7 ou posterior, o SeeClap Launcher mostra as tuas 
 
 **Downloader by AFTVnews** · Código a introduzir no Downloader **`6812755`**. [Instalar com o Downloader](https://seeclap.com/pt/android-launcher/tv/#downloader)
 
-1. [Transfere o SeeClap Launcher 1.0.1 (APK)](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.1/seeclap-launcher-4.apk).
+1. [Transfere o SeeClap Launcher 1.0.4 (APK)](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.4/seeclap-launcher-7.apk).
 2. Se transferiste o ficheiro na TV, abre-o. Se o transferiste no computador, copia-o para uma pen USB e abre-o na TV com um gestor de ficheiros.
 3. Se o Android bloquear a instalação, abre as definições que ele sugere. No Android 8 ou posterior, permite que a app que abre o ficheiro possa **instalar aplicações desconhecidas**. No Android 7, ativa temporariamente **Fontes desconhecidas** nas definições de segurança.
 4. Volta ao ficheiro, confirma **Instalar** e desativa a mesma permissão. Abre o **SeeClap Launcher** a partir das aplicações da TV.

@@ -55,7 +55,7 @@
     <string name="install_failed_cancelled">Installationen avbröts.</string>
     <string name="install_failed_store">Öppna tv:ns butik för att installera SeeClap.</string>
     <string name="appearance">Utseende</string>
-    <string name="appearance_desc">Välj tema, klocka och storlek på favoriterna. Förhandsvisningen uppdateras direkt.</string>
+    <string name="appearance_desc">Välj tema, visning av SeeClap, klocka och storlek på favoriterna. Förhandsvisningen uppdateras direkt.</string>
     <string name="favorites">Favoriter</string>
     <string name="favorites_desc">Apparna i glasbandet. SeeClap är alltid först.</string>
     <string name="remote">Fjärrkontroll</string>
@@ -65,7 +65,7 @@
     <string name="clean">Rensa och snabba upp</string>
     <string name="clean_desc">Frigör utrymme och stoppa det som körs i onödan, för en smidigare tv.</string>
     <string name="free_space">%s ledigt</string>
-    <string name="seeclap_desc">Din SeeClap-app: öppna den, uppdatera den.</string>
+    <string name="seeclap_desc">Din SeeClap-app: öppna den, uppdatera den, välj hur den visas på startskärmen.</string>
     <string name="tv_settings">Tv-inställningar</string>
     <string name="tv_settings_desc">Wi-Fi, ljud, bild, konton: Androids inställningar.</string>
     <string name="restart_setup">Kör guiden igen</string>
@@ -85,6 +85,15 @@
     <string name="fav_size_5">5, större</string>
     <string name="show_clock">Visa klockan</string>
     <string name="show_clock_desc">Tiden uppe till höger.</string>
+    <string name="show_vpn">Visa VPN</string>
+    <string name="show_vpn_desc">En VPN-etikett bredvid klockan när en VPN är på i tv:n.</string>
+    <string name="vpn_on">VPN på</string>
+    <string name="update_seeclap">Uppdatera</string>
+    <string name="update_on_store">Uppdatera via %s</string>
+    <string name="home_style">Visning av SeeClap</string>
+    <string name="home_style_desc">Karusell: programmet fyller skärmen och byts av sig självt. Rad: affischerna för dina program högst upp på skärmen.</string>
+    <string name="home_style_carousel">Karusell</string>
+    <string name="home_style_row">Rad</string>
     <string name="reduce_motion">Minska rörelse</string>
     <string name="reduce_motion_desc">Färre animationer. Bra på en liten box.</string>
     <string name="yes">På</string>
@@ -201,7 +210,6 @@
     <string name="setup_home_title">Hemknappen</string>
     <string name="setup_home_ready">Fjärrkontrollens hemknapp öppnar nu SeeClap Launcher.</string>
     <string name="setup_home_try">Prova: tryck på Hem.</string>
-    <string name="setup_home_open_from_apps">Om tv:n inte låter dig ändra startapp öppnar du SeeClap Launcher från dina appar.</string>
     <string name="setup_home_role">Android frågar vilken hemskärm du vill använda: välj SeeClap Launcher.</string>
     <string name="setup_home_guard">På den här tv:n behåller Google hemknappen. En Android-inställning låter SeeClap Launcher ta tillbaka den.</string>
     <string name="setup_home_steps">1.  Tryck på ”Öppna Tillgänglighet”.\n2.  Välj ”SeeClap Launcher – hemknappen”.\n3.  Slå på det: du kommer tillbaka hit av dig själv.</string>
@@ -210,6 +218,9 @@
     <string name="other_guard_text">”%s” har också hemknappen och går före SeeClap Launcher: stäng av det under Tillgänglighet.</string>
     <string name="setup_home_not_yet">Inte påslaget än. Försök igen eller välj ”Senare”.</string>
     <string name="setup_home_restricted">Om Android begränsar inställningen kan du öppna appinformationen för SeeClap Launcher eller välja Senare.</string>
+    <string name="open_overlay">Öppna inställningen</string>
+    <string name="setup_watch_steps">1.  Tryck på ”Öppna inställningen”.\n2.  Välj SeeClap Launcher och slå på det.\n3.  Kom tillbaka hit med Tillbaka.</string>
+    <string name="watch_text">På den här tv:n behåller Google hemknappen. Slå på ”Visa ovanpå andra appar” för SeeClap Launcher för att komma tillbaka hit. Inget visas ovanpå dina appar: den öppnas bara igen när du trycker på hemknappen.</string>
     <string name="setup_remote_title">En knapp för SeeClap</string>
     <string name="setup_remote_text">Tryck på fjärrkontrollens knapp som ska öppna SeeClap, till exempel YouTube eller Netflix. Ett långt tryck öppnar fortfarande den ursprungliga appen.</string>
     <string name="setup_remote_streamer">Fjärrkontrollen till Google TV Streamer: stjärnknappen kan också ställas in i tv:ns inställningar.</string>

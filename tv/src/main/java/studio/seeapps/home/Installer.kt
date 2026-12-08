@@ -49,6 +49,19 @@ object Installer {
     private val states = HashMap<String, State>()
     private val busy: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
 
+    fun label(context: Context, st: State?): String? = when (st) {
+        is State.Checking -> context.getString(R.string.checking)
+        is State.Downloading -> context.getString(R.string.downloading, st.percent)
+        is State.Verifying -> context.getString(R.string.verifying)
+        is State.NeedsPermission -> context.getString(R.string.needs_permission)
+        is State.Confirming -> context.getString(R.string.confirm_on_tv)
+        is State.Done -> context.getString(R.string.done)
+        is State.UpToDate -> context.getString(R.string.up_to_date)
+        is State.Ready -> context.getString(R.string.update_ready)
+        is State.Failed -> context.getString(st.reason)
+        is State.Idle, null -> null
+    }
+
     fun listen(l: (String, State) -> Unit) { listeners += l }
     fun unlisten(l: (String, State) -> Unit) { listeners -= l }
     fun state(pkg: String): State? = states[pkg]
@@ -109,10 +122,9 @@ object Installer {
         val app = context.applicationContext
         if (!BuildConfig.SITE) return
         runFlow(app, app.packageName, quiet = !install) {
-            val channel = "${SeeClap.SITE_ORIGIN}/${BuildConfig.SELF_UPDATE_DIRECTORY}"
-            val r = fetch("$channel/latest.json")
+            val r = fetch(BuildConfig.SELF_UPDATE_DIR + "latest.json")
             if (r.packageName != app.packageName || r.versionCode <= BuildConfig.VERSION_CODE) { post(app.packageName, State.UpToDate); return@runFlow }
-            checkUrl(r, "$channel/seeclap-launcher-${r.versionCode}.apk", app.packageName)
+            checkUrl(r, "${BuildConfig.SELF_UPDATE_DIR}seeclap-launcher-${r.versionCode}.apk", app.packageName)
 
             val mine = certificates(app.packageManager.getPackageInfo(app.packageName, signingFlags()))
             if (!verifySignature(r.payload, r.signature, mine)) throw Refused(R.string.install_failed_signature)

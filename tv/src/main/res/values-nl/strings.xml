@@ -55,7 +55,7 @@
     <string name="install_failed_cancelled">Installatie geannuleerd.</string>
     <string name="install_failed_store">Open de winkel van de tv om SeeClap te installeren.</string>
     <string name="appearance">Weergave</string>
-    <string name="appearance_desc">Stel het thema, de klok en de grootte van je favorieten in. Je ziet de wijzigingen direct.</string>
+    <string name="appearance_desc">Stel het thema, de weergave van SeeClap, de klok en de grootte van je favorieten in. Je ziet de wijzigingen direct.</string>
     <string name="favorites">Favorieten</string>
     <string name="favorites_desc">De apps in de glazen balk. SeeClap is altijd de eerste.</string>
     <string name="remote">Afstandsbediening</string>
@@ -65,7 +65,7 @@
     <string name="clean">Opruimen en versnellen</string>
     <string name="clean_desc">Ruimte vrijmaken en stoppen wat voor niets draait, voor een vlottere tv.</string>
     <string name="free_space">%s vrij</string>
-    <string name="seeclap_desc">Je SeeClap-app: openen, bijwerken.</string>
+    <string name="seeclap_desc">Je SeeClap-app: openen, bijwerken, kiezen hoe hij op het startscherm staat.</string>
     <string name="tv_settings">Tv-instellingen</string>
     <string name="tv_settings_desc">Wifi, geluid, beeld, accounts: de instellingen van Android.</string>
     <string name="restart_setup">Installatiehulp opnieuw</string>
@@ -85,6 +85,15 @@
     <string name="fav_size_5">5, groter</string>
     <string name="show_clock">Klok tonen</string>
     <string name="show_clock_desc">De tijd rechtsboven.</string>
+    <string name="show_vpn">VPN tonen</string>
+    <string name="show_vpn_desc">Een VPN-label naast de tijd als er een VPN aan staat op de tv.</string>
+    <string name="vpn_on">VPN aan</string>
+    <string name="update_seeclap">Bijwerken</string>
+    <string name="update_on_store">Bijwerken via %s</string>
+    <string name="home_style">Weergave van SeeClap</string>
+    <string name="home_style_desc">Carrousel: het programma vult het scherm en wisselt vanzelf. Rij: de posters van je programma\'s bovenaan het scherm.</string>
+    <string name="home_style_carousel">Carrousel</string>
+    <string name="home_style_row">Rij</string>
     <string name="reduce_motion">Beweging beperken</string>
     <string name="reduce_motion_desc">Minder animaties. Handig op een kleine box.</string>
     <string name="yes">Aan</string>
@@ -201,7 +210,6 @@
     <string name="setup_home_title">De Home-knop</string>
     <string name="setup_home_ready">De Home-knop van de afstandsbediening opent nu SeeClap Launcher.</string>
     <string name="setup_home_try">Probeer het: druk op Home.</string>
-    <string name="setup_home_open_from_apps">Als je tv de startapp niet kan wijzigen, open je SeeClap Launcher vanuit je apps.</string>
     <string name="setup_home_role">Android vraagt welk beginscherm je wilt gebruiken: kies SeeClap Launcher.</string>
     <string name="setup_home_guard">Op deze tv houdt Google de Home-knop. Met een Android-instelling neemt SeeClap Launcher hem over.</string>
     <string name="setup_home_steps">1.  Druk op ‘Toegankelijkheid openen’.\n2.  Kies ‘SeeClap Launcher – Home-knop’.\n3.  Zet het aan: je komt vanzelf hier terug.</string>
@@ -210,6 +218,9 @@
     <string name="other_guard_text">‘%s’ heeft de Home-knop ook en gaat vóór SeeClap Launcher: zet het uit bij Toegankelijkheid.</string>
     <string name="setup_home_not_yet">Nog niet aangezet. Probeer opnieuw of kies ‘Later’.</string>
     <string name="setup_home_restricted">Als Android de instelling beperkt, bekijk dan de app-info van SeeClap Launcher of kies Later.</string>
+    <string name="open_overlay">Instelling openen</string>
+    <string name="setup_watch_steps">1.  Druk op ‘Instelling openen’.\n2.  Kies SeeClap Launcher en zet het aan.\n3.  Kom hier terug met Terug.</string>
+    <string name="watch_text">Op deze tv houdt Google de Home-knop. Zet ‘Weergeven vóór andere apps’ aan voor SeeClap Launcher om hier terug te komen. Er verschijnt niets boven je apps: het gaat alleen weer open als je op Home drukt.</string>
     <string name="setup_remote_title">Een knop voor SeeClap</string>
     <string name="setup_remote_text">Druk op de knop van de afstandsbediening die SeeClap moet openen, bijvoorbeeld YouTube of Netflix. Lang indrukken opent nog steeds de oorspronkelijke app.</string>
     <string name="setup_remote_streamer">Afstandsbediening van de Google TV Streamer: de sterknop kun je ook in de tv-instellingen instellen.</string>

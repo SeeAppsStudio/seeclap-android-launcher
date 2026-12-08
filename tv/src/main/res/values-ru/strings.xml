@@ -55,7 +55,7 @@
     <string name="install_failed_cancelled">Установка отменена.</string>
     <string name="install_failed_store">Откройте магазин телевизора, чтобы установить SeeClap.</string>
     <string name="appearance">Оформление</string>
-    <string name="appearance_desc">Выберите тему, настройте часы и размер плиток избранного. Изменения сразу видны на экране предпросмотра.</string>
+    <string name="appearance_desc">Выберите тему, вид SeeClap, настройте часы и размер плиток избранного. Изменения сразу видны на экране предпросмотра.</string>
     <string name="favorites">Избранное</string>
     <string name="favorites_desc">Приложения на стеклянной полосе. SeeClap всегда первым.</string>
     <string name="remote">Пульт</string>
@@ -65,7 +65,7 @@
     <string name="clean">Очистка и ускорение</string>
     <string name="clean_desc">Освободить место и остановить то, что работает впустую, чтобы телевизор работал плавнее.</string>
     <string name="free_space">Свободно: %s</string>
-    <string name="seeclap_desc">Ваше приложение SeeClap: открыть, обновить.</string>
+    <string name="seeclap_desc">Ваше приложение SeeClap: открыть, обновить, выбрать вид на главном экране.</string>
     <string name="tv_settings">Настройки телевизора</string>
     <string name="tv_settings_desc">Wi-Fi, звук, изображение, аккаунты: настройки Android.</string>
     <string name="restart_setup">Запустить мастер заново</string>
@@ -85,6 +85,15 @@
     <string name="fav_size_5">5, крупнее</string>
     <string name="show_clock">Показывать часы</string>
     <string name="show_clock_desc">Время в правом верхнем углу.</string>
+    <string name="show_vpn">Показывать VPN</string>
+    <string name="show_vpn_desc">Значок VPN рядом со временем, когда на телевизоре включён VPN.</string>
+    <string name="vpn_on">VPN включён</string>
+    <string name="update_seeclap">Обновить</string>
+    <string name="update_on_store">Обновить в %s</string>
+    <string name="home_style">Вид SeeClap</string>
+    <string name="home_style_desc">Карусель: программа занимает весь экран и меняется сама. Ряд: постеры ваших программ вверху экрана.</string>
+    <string name="home_style_carousel">Карусель</string>
+    <string name="home_style_row">Ряд</string>
     <string name="reduce_motion">Меньше движения</string>
     <string name="reduce_motion_desc">Меньше анимаций. Полезно на слабой приставке.</string>
     <string name="yes">Вкл.</string>
@@ -201,7 +210,6 @@
     <string name="setup_home_title">Кнопка «Домой»</string>
     <string name="setup_home_ready">Кнопка «Домой» на пульте теперь открывает SeeClap Launcher.</string>
     <string name="setup_home_try">Попробуйте: нажмите «Домой».</string>
-    <string name="setup_home_open_from_apps">Если телевизор не позволяет сменить главный экран, откройте SeeClap Launcher из списка приложений.</string>
     <string name="setup_home_role">Android спросит, какой главный экран использовать: выберите SeeClap Launcher.</string>
     <string name="setup_home_guard">На этом телевизоре кнопку «Домой» держит Google. Настройка Android позволяет SeeClap Launcher забрать её.</string>
     <string name="setup_home_steps">1.  Нажмите «Открыть спец. возможности».\n2.  Выберите «SeeClap Launcher – кнопка «Домой»».\n3.  Включите: вы вернётесь сюда автоматически.</string>
@@ -210,6 +218,9 @@
     <string name="other_guard_text">«%s» тоже управляет кнопкой «Домой» и срабатывает раньше SeeClap Launcher: отключите его в спец. возможностях.</string>
     <string name="setup_home_not_yet">Пока не включено. Попробуйте ещё раз или выберите «Позже».</string>
     <string name="setup_home_restricted">Если настройка ограничена, откройте сведения о приложении SeeClap Launcher в Android или выберите «Позже».</string>
+    <string name="open_overlay">Открыть настройку</string>
+    <string name="setup_watch_steps">1.  Нажмите «Открыть настройку».\n2.  Выберите SeeClap Launcher и включите.\n3.  Вернитесь сюда кнопкой «Назад».</string>
+    <string name="watch_text">На этом телевизоре кнопку «Домой» держит Google. Чтобы возвращаться сюда, включите «Поверх других приложений» для SeeClap Launcher. Поверх ваших приложений ничего не показывается: он открывается снова только при нажатии «Домой».</string>
     <string name="setup_remote_title">Кнопка для SeeClap</string>
     <string name="setup_remote_text">Нажмите кнопку пульта, которая должна открывать SeeClap, например YouTube или Netflix. Долгое нажатие по-прежнему откроет исходное приложение.</string>
     <string name="setup_remote_streamer">Пульт Google TV Streamer: кнопку со звёздочкой можно также настроить в настройках телевизора.</string>

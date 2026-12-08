@@ -55,7 +55,7 @@
     <string name="install_failed_cancelled">已取消安装。</string>
     <string name="install_failed_store">请打开电视的应用商店安装 SeeClap。</string>
     <string name="appearance">外观</string>
-    <string name="appearance_desc">设置主题、时钟和收藏图块大小。预览会实时更新。</string>
+    <string name="appearance_desc">设置主题、SeeClap 显示方式、时钟和收藏图块大小。预览会实时更新。</string>
     <string name="favorites">收藏</string>
     <string name="favorites_desc">玻璃栏中的应用。SeeClap 始终排在第一。</string>
     <string name="remote">遥控器</string>
@@ -65,7 +65,7 @@
     <string name="clean">清理与加速</string>
     <string name="clean_desc">释放空间，停止无用的后台运行，让电视更流畅。</string>
     <string name="free_space">可用 %s</string>
-    <string name="seeclap_desc">你的 SeeClap 应用：打开、更新。</string>
+    <string name="seeclap_desc">你的 SeeClap 应用：打开、更新、选择它在主屏幕上的显示方式。</string>
     <string name="tv_settings">电视设置</string>
     <string name="tv_settings_desc">Wi-Fi、声音、画面、账号：Android 的设置。</string>
     <string name="restart_setup">重新运行设置向导</string>
@@ -85,6 +85,15 @@
     <string name="fav_size_5">5 个，更大</string>
     <string name="show_clock">显示时间</string>
     <string name="show_clock_desc">时间显示在右上角。</string>
+    <string name="show_vpn">显示 VPN</string>
+    <string name="show_vpn_desc">电视开启 VPN 时，在时间旁显示 VPN 标记。</string>
+    <string name="vpn_on">VPN 已开启</string>
+    <string name="update_seeclap">更新</string>
+    <string name="update_on_store">在 %s 中更新</string>
+    <string name="home_style">SeeClap 显示方式</string>
+    <string name="home_style_desc">轮播：节目占满整个屏幕并自动切换。横排：屏幕上方显示你的节目海报。</string>
+    <string name="home_style_carousel">轮播</string>
+    <string name="home_style_row">横排</string>
     <string name="reduce_motion">减少动态效果</string>
     <string name="reduce_motion_desc">更少的动画。适合性能较弱的盒子。</string>
     <string name="yes">开</string>
@@ -201,7 +210,6 @@
     <string name="setup_home_title">主页按钮</string>
     <string name="setup_home_ready">遥控器的主页按钮现在会打开 SeeClap Launcher。</string>
     <string name="setup_home_try">试试看：按主页键。</string>
-    <string name="setup_home_open_from_apps">如果电视不支持更换主屏幕应用，请从应用列表打开 SeeClap Launcher。</string>
     <string name="setup_home_role">Android 会询问使用哪个主屏幕：请选择 SeeClap Launcher。</string>
     <string name="setup_home_guard">在这台电视上，主页按钮由 Google 保留。通过一项 Android 设置，SeeClap Launcher 可以接管它。</string>
     <string name="setup_home_steps">1.  按“打开无障碍”。\n2.  选择“SeeClap Launcher – 主页按钮”。\n3.  将其开启：会自动回到这里。</string>
@@ -210,6 +218,9 @@
     <string name="other_guard_text">“%s”也在接管主页按钮，并且优先于 SeeClap Launcher：请在无障碍中将其关闭。</string>
     <string name="setup_home_not_yet">尚未开启。请重试，或选择“稍后”。</string>
     <string name="setup_home_restricted">如果 Android 限制了此设置，请查看 SeeClap Launcher 的应用信息，或选择稍后。</string>
+    <string name="open_overlay">打开设置</string>
+    <string name="setup_watch_steps">1.  按“打开设置”。\n2.  选择 SeeClap Launcher 并开启。\n3.  按返回键回到这里。</string>
+    <string name="watch_text">在这台电视上，主页按钮由 Google 保留。要回到这里，请为 SeeClap Launcher 开启“显示在其他应用的上层”。它不会在你的应用上显示任何内容，只会在你按主页按钮时重新打开。</string>
     <string name="setup_remote_title">SeeClap 专用按钮</string>
     <string name="setup_remote_text">按下应打开 SeeClap 的遥控器按钮，例如 YouTube 或 Netflix。长按仍会打开原来的应用。</string>
     <string name="setup_remote_streamer">Google TV Streamer 遥控器：星形按钮也可以在电视设置中配置。</string>

@@ -55,7 +55,7 @@
     <string name="install_failed_cancelled">Yükleme iptal edildi.</string>
     <string name="install_failed_store">SeeClap\'i yüklemek için TV\'nin mağazasını aç.</string>
     <string name="appearance">Görünüm</string>
-    <string name="appearance_desc">Temayı, saati ve favorilerin boyutunu ayarlayın. Önizleme anında güncellenir.</string>
+    <string name="appearance_desc">Temayı, SeeClap görünümünü, saati ve favorilerin boyutunu ayarlayın. Önizleme anında güncellenir.</string>
     <string name="favorites">Favoriler</string>
     <string name="favorites_desc">Cam bantteki uygulamalar. SeeClap her zaman ilk sırada.</string>
     <string name="remote">Kumanda</string>
@@ -65,7 +65,7 @@
     <string name="clean">Temizle ve hızlandır</string>
     <string name="clean_desc">Yer aç ve boşuna çalışanları durdur, TV daha akıcı olsun.</string>
     <string name="free_space">%s boş</string>
-    <string name="seeclap_desc">SeeClap uygulaman: aç, güncelle.</string>
+    <string name="seeclap_desc">SeeClap uygulaman: aç, güncelle, ana ekranda nasıl görüneceğini seç.</string>
     <string name="tv_settings">TV ayarları</string>
     <string name="tv_settings_desc">Wi-Fi, ses, görüntü, hesaplar: Android ayarları.</string>
     <string name="restart_setup">Kurulumu yeniden başlat</string>
@@ -85,6 +85,15 @@
     <string name="fav_size_5">5, daha büyük</string>
     <string name="show_clock">Saati göster</string>
     <string name="show_clock_desc">Saat sağ üstte.</string>
+    <string name="show_vpn">VPN\'i göster</string>
+    <string name="show_vpn_desc">TV\'de bir VPN açıkken saatin yanında VPN etiketi.</string>
+    <string name="vpn_on">VPN açık</string>
+    <string name="update_seeclap">Güncelle</string>
+    <string name="update_on_store">%s üzerinden güncelle</string>
+    <string name="home_style">SeeClap görünümü</string>
+    <string name="home_style_desc">Karusel: program tüm ekranı kaplar ve kendiliğinden değişir. Sıra: programlarının afişleri ekranın üstünde.</string>
+    <string name="home_style_carousel">Karusel</string>
+    <string name="home_style_row">Sıra</string>
     <string name="reduce_motion">Hareketi azalt</string>
     <string name="reduce_motion_desc">Daha az animasyon. Küçük bir kutuda işe yarar.</string>
     <string name="yes">Açık</string>
@@ -201,7 +210,6 @@
     <string name="setup_home_title">Ana Sayfa düğmesi</string>
     <string name="setup_home_ready">Kumandanın Ana Sayfa düğmesi artık SeeClap Launcher\'u açıyor.</string>
     <string name="setup_home_try">Dene: Ana Sayfa\'ya bas.</string>
-    <string name="setup_home_open_from_apps">TV’niz ana ekran uygulamasını değiştirmenize izin vermiyorsa SeeClap Launcher’ı uygulamalar listesinden açın.</string>
     <string name="setup_home_role">Android hangi ana ekranı kullanacağını soracak: SeeClap Launcher\'u seç.</string>
     <string name="setup_home_guard">Bu TV\'de Ana Sayfa düğmesi Google\'da kalıyor. Bir Android ayarı SeeClap Launcher\'un onu geri almasını sağlar.</string>
     <string name="setup_home_steps">1.  “Erişilebilirliği aç”a bas.\n2.  “SeeClap Launcher – Ana Sayfa düğmesi”ni seç.\n3.  Aç: kendiliğinden buraya dönersin.</string>
@@ -210,6 +218,9 @@
     <string name="other_guard_text">“%s” de Ana Sayfa düğmesini tutuyor ve SeeClap Launcher\'dan önce çalışıyor: Erişilebilirlik\'te onu kapat.</string>
     <string name="setup_home_not_yet">Henüz açılmadı. Tekrar dene ya da “Sonra”yı seç.</string>
     <string name="setup_home_restricted">Android ayarı kısıtlarsa SeeClap Launcher’ın uygulama bilgilerini açın veya Daha sonra seçeneğini seçin.</string>
+    <string name="open_overlay">Ayarı aç</string>
+    <string name="setup_watch_steps">1.  “Ayarı aç”a bas.\n2.  SeeClap Launcher\'u seç ve aç.\n3.  Geri ile buraya dön.</string>
+    <string name="watch_text">Bu TV\'de Ana Sayfa düğmesi Google\'da kalıyor. Buraya dönmek için SeeClap Launcher için “Diğer uygulamaların üzerinde göster”i aç. Uygulamalarının üzerinde hiçbir şey gösterilmez: yalnızca Ana Sayfa\'ya bastığında yeniden açılır.</string>
     <string name="setup_remote_title">SeeClap için bir düğme</string>
     <string name="setup_remote_text">SeeClap\'i açacak kumanda düğmesine bas, örneğin YouTube ya da Netflix. Uzun basmak yine asıl uygulamayı açar.</string>
     <string name="setup_remote_streamer">Google TV Streamer kumandası: yıldız düğmesi TV ayarlarından da ayarlanabilir.</string>

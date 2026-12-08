@@ -55,7 +55,7 @@
     <string name="install_failed_cancelled">इंस्टॉलेशन रद्द हुआ।</string>
     <string name="install_failed_store">SeeClap इंस्टॉल करने के लिए टीवी का स्टोर खोलें।</string>
     <string name="appearance">रूप</string>
-    <string name="appearance_desc">थीम, घड़ी और पसंदीदा टाइलों का आकार चुनें। बदलाव तुरंत प्रीव्यू में दिखते हैं।</string>
+    <string name="appearance_desc">थीम, SeeClap का डिस्प्ले, घड़ी और पसंदीदा टाइलों का आकार चुनें। बदलाव तुरंत प्रीव्यू में दिखते हैं।</string>
     <string name="favorites">पसंदीदा</string>
     <string name="favorites_desc">काँच की पट्टी में ऐप्स। SeeClap हमेशा पहला रहता है।</string>
     <string name="remote">रिमोट</string>
@@ -65,7 +65,7 @@
     <string name="clean">साफ़ करें और तेज़ करें</string>
     <string name="clean_desc">जगह खाली करें और बेवजह चलने वाली चीज़ें रोकें, ताकि टीवी ज़्यादा सहज चले।</string>
     <string name="free_space">%s खाली</string>
-    <string name="seeclap_desc">आपका SeeClap ऐप: खोलें, अपडेट करें।</string>
+    <string name="seeclap_desc">आपका SeeClap ऐप: खोलें, अपडेट करें, होम स्क्रीन पर उसका दिखना चुनें।</string>
     <string name="tv_settings">टीवी सेटिंग्स</string>
     <string name="tv_settings_desc">वाई-फ़ाई, आवाज़, तस्वीर, खाते: Android की सेटिंग्स।</string>
     <string name="restart_setup">सेटअप फिर से चलाएँ</string>
@@ -85,6 +85,15 @@
     <string name="fav_size_5">5, बड़े</string>
     <string name="show_clock">समय दिखाएँ</string>
     <string name="show_clock_desc">समय ऊपर दाईं ओर।</string>
+    <string name="show_vpn">VPN दिखाएँ</string>
+    <string name="show_vpn_desc">टीवी पर VPN चालू होने पर समय के पास VPN बैज।</string>
+    <string name="vpn_on">VPN चालू</string>
+    <string name="update_seeclap">अपडेट करें</string>
+    <string name="update_on_store">%s पर अपडेट करें</string>
+    <string name="home_style">SeeClap का डिस्प्ले</string>
+    <string name="home_style_desc">कैरोसेल: प्रोग्राम पूरी स्क्रीन पर दिखता है और अपने आप बदलता है। पंक्ति: स्क्रीन के ऊपर आपके प्रोग्राम के पोस्टर।</string>
+    <string name="home_style_carousel">कैरोसेल</string>
+    <string name="home_style_row">पंक्ति</string>
     <string name="reduce_motion">गति कम करें</string>
     <string name="reduce_motion_desc">कम एनिमेशन। छोटे बॉक्स पर उपयोगी।</string>
     <string name="yes">चालू</string>
@@ -201,7 +210,6 @@
     <string name="setup_home_title">होम बटन</string>
     <string name="setup_home_ready">रिमोट का होम बटन अब SeeClap Launcher खोलता है।</string>
     <string name="setup_home_try">आज़माएँ: होम दबाएँ।</string>
-    <string name="setup_home_open_from_apps">अगर आपका टीवी होम ऐप बदलने की अनुमति नहीं देता, तो अपने ऐप्स से SeeClap Launcher खोलें।</string>
     <string name="setup_home_role">Android पूछेगा कि कौन-सी होम स्क्रीन इस्तेमाल करनी है: SeeClap Launcher चुनें।</string>
     <string name="setup_home_guard">इस टीवी पर होम बटन Google के पास रहता है। Android की एक सेटिंग से SeeClap Launcher इसे वापस ले सकता है।</string>
     <string name="setup_home_steps">1.  “सुलभता खोलें” दबाएँ।\n2.  “SeeClap Launcher – होम बटन” चुनें।\n3.  इसे चालू करें: आप अपने आप यहाँ लौट आएँगे।</string>
@@ -210,6 +218,9 @@
     <string name="other_guard_text">“%s” भी होम बटन संभाल रहा है और SeeClap Launcher से पहले चलता है: सुलभता में उसे बंद करें।</string>
     <string name="setup_home_not_yet">अभी चालू नहीं हुआ। फिर से कोशिश करें, या “बाद में” चुनें।</string>
     <string name="setup_home_restricted">अगर Android इस सेटिंग पर रोक लगाए, तो SeeClap Launcher की ऐप्लिकेशन जानकारी देखें या बाद में चुनें।</string>
+    <string name="open_overlay">सेटिंग खोलें</string>
+    <string name="setup_watch_steps">1.  “सेटिंग खोलें” दबाएँ।\n2.  SeeClap Launcher चुनें और इसे चालू करें।\n3.  वापस बटन से यहाँ लौटें।</string>
+    <string name="watch_text">इस टीवी पर होम बटन Google के पास रहता है। यहाँ लौटने के लिए SeeClap Launcher के लिए “दूसरे ऐप्लिकेशन के ऊपर दिखाना” चालू करें। यह आपके ऐप्लिकेशन के ऊपर कुछ नहीं दिखाता: यह सिर्फ़ होम दबाने पर फिर से खुलता है।</string>
     <string name="setup_remote_title">SeeClap के लिए एक बटन</string>
     <string name="setup_remote_text">रिमोट का वह बटन दबाएँ जिससे SeeClap खुलना चाहिए, जैसे YouTube या Netflix। देर तक दबाने पर मूल ऐप ही खुलेगा।</string>
     <string name="setup_remote_streamer">Google TV Streamer का रिमोट: स्टार बटन टीवी की सेटिंग्स में भी सेट किया जा सकता है।</string>

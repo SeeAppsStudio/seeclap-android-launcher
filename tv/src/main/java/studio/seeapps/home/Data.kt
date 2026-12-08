@@ -16,35 +16,22 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import android.util.LruCache
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.text.Collator
-import java.util.concurrent.Executors
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-
-object Bg {
-    private val pool = Executors.newFixedThreadPool(2) { r ->
-        Thread(r, "home-bg").apply { priority = Thread.NORM_PRIORITY - 1; isDaemon = true }
-    }
-    val main = Handler(Looper.getMainLooper())
-    fun run(task: () -> Unit) = pool.execute { runCatching(task) }
-    fun <T> load(task: () -> T, done: (T) -> Unit) = pool.execute {
-        val value = runCatching(task).getOrNull() ?: return@execute
-        main.post { done(value) }
-    }
-}
 
 class Prefs private constructor(context: Context) {
     private val p: SharedPreferences = context.getSharedPreferences("home", Context.MODE_PRIVATE)
 
     companion object {
+        const val STYLE_CAROUSEL = "carousel"
+        const val STYLE_ROW = "row"
         @Volatile private var instance: Prefs? = null
         fun get(context: Context): Prefs = instance ?: synchronized(this) {
             instance ?: Prefs(context.applicationContext).also { instance = it }
@@ -82,6 +69,10 @@ class Prefs private constructor(context: Context) {
         get() = p.getBoolean("clock", true)
         set(v) = p.edit().putBoolean("clock", v).apply()
 
+    var showVpn: Boolean
+        get() = p.getBoolean("vpn", true)
+        set(v) = p.edit().putBoolean("vpn", v).apply()
+
     var reduceMotion: Boolean
         get() = p.getBoolean("reduce_motion", false)
         set(v) = p.edit().putBoolean("reduce_motion", v).apply()
@@ -111,6 +102,10 @@ class Prefs private constructor(context: Context) {
     var awaitingGuard: Boolean
         get() = p.getBoolean("awaiting_guard", false)
         set(v) = p.edit().putBoolean("awaiting_guard", v).apply()
+
+    var homeStyle: String
+        get() = if (p.getString("home_style", STYLE_CAROUSEL) == STYLE_ROW) STYLE_ROW else STYLE_CAROUSEL
+        set(v) = p.edit().putString("home_style", if (v == STYLE_ROW) STYLE_ROW else STYLE_CAROUSEL).apply()
 
     var lastUpdateCheck: Long
         get() = p.getLong("last_update_check", 0)
@@ -181,10 +176,11 @@ object Apps {
 }
 
 object SeeClap {
-    const val PKG = "com.seeappsstudio.seeclap"
+    const val PKG = SeeClapPackages.PKG
 
-    const val PKG_AMAZON = "com.codingbyjerez.seeclap"
+    const val PKG_AMAZON = SeeClapPackages.PKG_AMAZON
     const val PLAY_STORE = "com.android.vending"
+    const val AMAZON_STORE = "com.amazon.venezia"
     const val SITE_MANIFEST = "https://downloads.seeapps.studio/seeclap/android/latest.json"
     const val SITE_ORIGIN = "https://downloads.seeapps.studio"
     const val SITE_PAGE = "https://downloads.seeapps.studio/seeclap/android/"
@@ -219,8 +215,19 @@ object SeeClap {
         else @Suppress("DEPRECATION") context.packageManager.getInstallerPackageName(pkg)
     }.getOrNull()
 
-    fun openStore(context: Context): Boolean {
-        val intent = if (isFireTv(context)) Intent(Intent.ACTION_VIEW, Uri.parse("amzn://apps/android?p=$PKG_AMAZON"))
+    fun storeOf(context: Context, pkg: String): String? = installerOf(context, pkg)?.takeIf { it == PLAY_STORE || it == AMAZON_STORE }
+
+    fun updateStore(context: Context, pkg: String): String? = storeOf(context, pkg) ?: when {
+        isFireTv(context) -> AMAZON_STORE
+        hasPlayStore(context) -> PLAY_STORE
+        else -> null
+    }
+
+    fun storeName(store: String) = if (store == AMAZON_STORE) "Amazon Appstore" else "Google Play"
+
+    fun openStore(context: Context, store: String? = null): Boolean {
+        val amazon = store == AMAZON_STORE || (store == null && isFireTv(context))
+        val intent = if (amazon) Intent(Intent.ACTION_VIEW, Uri.parse("amzn://apps/android?p=$PKG_AMAZON"))
         else Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$PKG")).setPackage(PLAY_STORE)
         return runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true }.getOrDefault(false)
     }
@@ -253,11 +260,21 @@ data class Program(
     val section: String? = null,
 
     val artAspect: Float? = null,
+
+    val poster: String? = null,
+
+    val group: String? = null,
+
+    val carousel: Boolean = true,
+
+    val shelfOrder: Int = 0,
 )
 
 internal data class ProgramSource(val pkg: String, val legacy: Boolean)
 
 object Programs {
+
+    private const val MAX_DIRECT = 24
 
     private const val DEBUG_HOME_SHA256 = "8d7ac536d36b7647a40b3c08ddbc8968930c74b66ed0535924131919dd3a03be"
 
@@ -307,10 +324,13 @@ object Programs {
             context.contentResolver.query(SeeClap.programsUri(source.pkg), null, null, null, null)?.use { c ->
                 fun s(name: String) = c.getColumnIndex(name).takeIf { it >= 0 }?.let { c.getString(it) }
                 fun l(name: String) = c.getColumnIndex(name).takeIf { it >= 0 }?.let { c.getLong(it) } ?: 0L
-                while (c.moveToNext() && out.size < 8) {
+                fun art(name: String) = s(name)?.takeIf { it.startsWith("https://") || it.startsWith("content://") }
+                fun i(name: String) = c.getColumnIndex(name).takeIf { it >= 0 }?.let { c.getInt(it) }
+
+                while (c.moveToNext() && out.size < MAX_DIRECT) {
                     val title = s("title")?.trim().orEmpty()
                     if (title.isEmpty()) continue
-                    val image = s("image_url")?.takeIf { it.startsWith("https://") || it.startsWith("content://") }
+                    val image = art("image_url")
                     out += Program(
                         live = s("kind") == "live",
                         title = title,
@@ -322,6 +342,10 @@ object Programs {
                         restartLink = s("restart_link"),
                         logo = s("logo_url")?.takeIf { it.startsWith("https://") },
                         overview = s("overview")?.trim().orEmpty(),
+                        poster = art("poster_url"),
+                        group = s("section")?.trim()?.takeIf { it.isNotEmpty() }?.take(100),
+                        carousel = i("carousel")?.let { it == 1 } ?: true,
+                        shelfOrder = i("shelf_order") ?: out.size,
                     )
                 }
             }
@@ -473,21 +497,27 @@ object Images {
             }
         }
 
-        return file.inputStream().use { input ->
+        val bitmap = file.inputStream().use { input ->
             synchronized(this) {
                 file.setLastModified(System.currentTimeMillis())
                 if (needsDownload) trim(context)
             }
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFileDescriptor(input.fd, null, bounds)
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || bounds.outHeight > 8L * bounds.outWidth) return null
-            var sample = 1
-            while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxWidth) sample *= 2
-            BitmapFactory.decodeFileDescriptor(input.fd, null, BitmapFactory.Options().apply {
-                inSampleSize = sample
-                inPreferredConfig = if (alpha) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565
-            })
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) null
+            else if (bounds.outHeight > 8L * bounds.outWidth) return null
+            else {
+                var sample = 1
+                while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxWidth) sample *= 2
+                BitmapFactory.decodeFileDescriptor(input.fd, null, BitmapFactory.Options().apply {
+                    inSampleSize = sample
+                    inPreferredConfig = if (alpha) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565
+                })
+            }
         }
+
+        if (bitmap == null) synchronized(this) { file.delete() }
+        return bitmap
     }
 
     fun trim(context: Context) {

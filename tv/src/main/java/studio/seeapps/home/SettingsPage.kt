@@ -66,17 +66,18 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
     private fun yes(b: Boolean) = s(if (b) R.string.yes else R.string.no)
 
     private fun rootScreen() = Screen("root", s(R.string.tab_settings), null) {
-        buildList {
-            add(Line("appearance", s(R.string.appearance), s(R.string.appearance_desc), true, { themeLabel(prefs.theme) }) { push(appearanceScreen()) })
-            add(Line("favorites", s(R.string.favorites), s(R.string.favorites_desc), true, { "${Apps.favorites(act).size} / ${prefs.favCount}" }) { push(favoritesScreen()) })
-            if (BuildConfig.HOME_GUARD) add(Line("remote", s(R.string.remote), s(R.string.remote_desc), true, { keyValue() }) { push(remoteScreen()) })
-            add(Line("home", s(R.string.home_button), s(R.string.home_button_desc), true, { homeValue() }) { push(homeScreen()) })
-            add(Line("clean", s(R.string.clean), s(R.string.clean_desc), true, { act.getString(R.string.free_space, Formatter.formatShortFileSize(act, Cleaner.freeBytes())) }) { push(cleanScreen()) })
-            add(Line("seeclap", "SeeClap", s(R.string.seeclap_desc), true, { seeclapValue() }) { push(seeclapScreen()) })
-            add(Line("tv", s(R.string.tv_settings), s(R.string.tv_settings_desc), true) { HomeButton.open(act, Settings.ACTION_SETTINGS) })
-            add(Line("restart", s(R.string.restart_setup), s(R.string.restart_setup_desc)) { act.startSetup() })
-            add(Line("about", s(R.string.about), s(R.string.about_desc), true, { "${BuildConfig.VERSION_NAME}" }) { push(aboutScreen()) })
-        }
+        listOfNotNull(
+            Line("appearance", s(R.string.appearance), s(R.string.appearance_desc), true, { themeLabel(prefs.theme) }) { push(appearanceScreen()) },
+            Line("favorites", s(R.string.favorites), s(R.string.favorites_desc), true, { "${Apps.favorites(act).size} / ${prefs.favCount}" }) { push(favoritesScreen()) },
+
+            Line("remote", s(R.string.remote), s(R.string.remote_desc), true, { keyValue() }) { push(remoteScreen()) }.takeUnless { HomeWatch.available },
+            Line("home", s(R.string.home_button), s(R.string.home_button_desc), true, { homeValue() }) { push(homeScreen()) },
+            Line("clean", s(R.string.clean), s(R.string.clean_desc), true, { act.getString(R.string.free_space, Formatter.formatShortFileSize(act, Cleaner.freeBytes())) }) { push(cleanScreen()) },
+            Line("seeclap", "SeeClap", s(R.string.seeclap_desc), true, { seeclapValue() }) { push(seeclapScreen()) },
+            Line("tv", s(R.string.tv_settings), s(R.string.tv_settings_desc), true) { HomeButton.open(act, Settings.ACTION_SETTINGS) },
+            Line("restart", s(R.string.restart_setup), s(R.string.restart_setup_desc)) { act.startSetup() },
+            Line("about", s(R.string.about), s(R.string.about_desc), true, { "${BuildConfig.VERSION_NAME}" }) { push(aboutScreen()) },
+        )
     }
 
     private fun appearanceScreen() = Screen("appearance", s(R.string.appearance), s(R.string.tab_settings)) {
@@ -88,6 +89,7 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
                 }
             })
             add(Section(s(R.string.section_home)))
+            add(styleLine())
             add(Line("size", s(R.string.fav_size), s(R.string.fav_size_desc), false, { s(if (prefs.favCount == 5) R.string.fav_size_5 else R.string.fav_size_6) }) {
                 prefs.favCount = if (prefs.favCount == 5) 6 else 5
                 prefs.favorites = prefs.favorites.take(prefs.favCount - 1)
@@ -97,7 +99,12 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
             })
             add(Line("clock", s(R.string.show_clock), s(R.string.show_clock_desc), false, { yes(prefs.showClock) }) {
                 prefs.showClock = !prefs.showClock
-                act.top.applyClock()
+                act.top.applyStatus()
+                refresh()
+            })
+            add(Line("shield", s(R.string.show_vpn), s(R.string.show_vpn_desc), false, { yes(prefs.showVpn) }) {
+                prefs.showVpn = !prefs.showVpn
+                act.top.applyStatus()
                 refresh()
             })
             add(Section(s(R.string.section_comfort)))
@@ -148,12 +155,16 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
         val items = arrayListOf<Item>(
             Line("home", s(R.string.home_status), s(R.string.home_status_desc), true, { homeValue() }) { activateHome() },
         )
-        if (BuildConfig.HOME_GUARD) {
-            items += Line("motion", s(R.string.guard_pause), s(R.string.guard_pause_desc), false, { yes(!prefs.guardOn) }) {
-                prefs.guardOn = !prefs.guardOn
-                HomeGuardService.reload()
-                refresh()
+        if (BuildConfig.SITE && BuildConfig.A11Y_GUARD && !HomeButton.isDefault(act) && !HomeButton.guardEnabled(act)) {
+            items += Line("bolt", s(R.string.home_by_debug), s(R.string.home_by_debug_desc), true) {
+                act.requestGuard(viaDebug = true)
             }
+        }
+        items += Line("motion", s(R.string.guard_pause), s(R.string.guard_pause_desc), false, { yes(!prefs.guardOn) }) {
+            prefs.guardOn = !prefs.guardOn
+            HomeGuardService.reload()
+            HomeWatch.sync(act)
+            refresh()
         }
         if (!HomeButton.isDefault(act)) items += Line("tv", s(R.string.open_stock_home), s(R.string.open_stock_home_desc)) {
             if (!HomeButton.openStockHome(act)) act.toast(s(R.string.cannot_open))
@@ -191,8 +202,18 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
                 }
                 else -> items += Line("update", s(R.string.updates), s(R.string.updates_store_desc), true) { SeeClap.openStore(act) }
             }
+
+            items += styleLine()
         }
         items
+    }
+
+    private fun styleLine() = Line("layout", s(R.string.home_style), s(R.string.home_style_desc), true, { act.styleLabel(prefs.homeStyle) }) { line ->
+        choose(line, listOf(Prefs.STYLE_CAROUSEL, Prefs.STYLE_ROW), prefs.homeStyle, act::styleLabel) { style ->
+            prefs.homeStyle = style
+            act.home.applyStyle()
+            preview.invalidate()
+        }
     }
 
     private fun aboutScreen() = Screen("about", s(R.string.about), s(R.string.tab_settings)) {
@@ -231,18 +252,7 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
         return SeeClap.versionName(act, pkg)
     }
 
-    private fun stateText(st: Installer.State?): String? = when (st) {
-        is Installer.State.Checking -> s(R.string.checking)
-        is Installer.State.Downloading -> act.getString(R.string.downloading, st.percent)
-        is Installer.State.Verifying -> s(R.string.verifying)
-        is Installer.State.NeedsPermission -> s(R.string.needs_permission)
-        is Installer.State.Confirming -> s(R.string.confirm_on_tv)
-        is Installer.State.Done -> s(R.string.done)
-        is Installer.State.UpToDate -> s(R.string.up_to_date)
-        is Installer.State.Ready -> s(R.string.update_ready)
-        is Installer.State.Failed -> s(st.reason)
-        is Installer.State.Idle, null -> null
-    }
+    private fun stateText(st: Installer.State?): String? = Installer.label(act, st)
 
     private fun installValue() = stateText(Installer.state(SeeClap.PKG)) ?: s(R.string.not_installed)
 
@@ -281,7 +291,6 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
         when {
             HomeButton.isDefault(act) -> act.toast(s(R.string.home_default))
             HomeButton.canAskRole(act) -> if (!HomeButton.askRole(act, 41)) HomeButton.openHomeSettings(act)
-            !BuildConfig.HOME_GUARD -> if (!HomeButton.openHomeSettings(act)) act.toast(s(R.string.setup_home_open_from_apps))
             else -> act.requestGuard()
         }
     }
@@ -511,6 +520,7 @@ class PreviewView(context: Context) : View(context) {
 
         val k = w / 1920f
         val g = Grid(Prefs.get(context).favCount)
+        drawStyle(canvas, k, g)
         val tw = g.tw.toFloat()
         val th = g.th.toFloat()
         val band = RectF(g.bandLeft * k, g.bandTop * k, (g.bandLeft + g.bw) * k, (g.bandTop + g.bh) * k)
@@ -545,6 +555,31 @@ class PreviewView(context: Context) : View(context) {
             canvas.drawPath(Squircle.into(path, rect.left, rect.top, rect.right, rect.bottom, rect.height() * Squircle.ROUND), p)
             p.shader = null
         }
+    }
+
+    private fun drawStyle(canvas: Canvas, k: Float, g: Grid) {
+        p.shader = null
+        p.color = Ui.ink(0.16f)
+        fun box(l: Int, t: Int, r: Int, b: Int, radius: Float) =
+            canvas.drawPath(Squircle.into(path, l * k, t * k, r * k, b * k, radius * k), p)
+        if (Prefs.get(context).homeStyle == Prefs.STYLE_ROW) {
+
+            box(93, 140, 353, 176, 18f)
+            for (i in 0 until 5) {
+                val left = 93 + i * 350
+                box(left, 197, left + 297, 197 + 446, 44f)
+            }
+        } else {
+            val x0 = g.bandLeft + g.pad
+            box(x0, g.bandTop - 330, x0 + 520, g.bandTop - 250, 16f)
+            box(x0, g.bandTop - 226, x0 + 340, g.bandTop - 202, 12f)
+            val y = (g.bandTop - 38) * k
+            for (i in -1..1) {
+                p.color = Ui.ink(if (i == -1) 0.7f else 0.3f)
+                canvas.drawCircle(960 * k + i * 24 * k, y, 6 * k, p)
+            }
+        }
+        p.color = Color.WHITE
     }
 }
 
@@ -620,7 +655,7 @@ class DeepClean(private val act: HomeActivity) {
             sheet.row("trash", s(R.string.plan_caches), s(if (caches) R.string.yes else R.string.no)) { caches = !caches; it.valueView.text = s(if (caches) R.string.yes else R.string.no) }
             sheet.row("shield", s(R.string.plan_telemetry), s(if (telemetry) R.string.yes else R.string.no)) { telemetry = !telemetry; it.valueView.text = s(if (telemetry) R.string.yes else R.string.no) }
             sheet.row("motion", s(R.string.plan_faster), s(if (faster) R.string.yes else R.string.no)) { faster = !faster; it.valueView.text = s(if (faster) R.string.yes else R.string.no) }
-            if (BuildConfig.HOME_GUARD && !HomeButton.isDefault(act) && !HomeButton.guardEnabled(act)) {
+            if (!HomeButton.isDefault(act) && !HomeButton.guardEnabled(act)) {
                 sheet.row("home", s(R.string.plan_guard), s(if (guard) R.string.yes else R.string.no)) { guard = !guard; it.valueView.text = s(if (guard) R.string.yes else R.string.no) }
             }
             sheet.row("tv", s(R.string.plan_preinstalled), chosen.size.toString(), chevron = true) {

@@ -10,15 +10,19 @@ class TvListingsTest {
     private val movie = TvListing("Film", PreviewPrograms.TYPE_MOVIE, link, art, 7_200_000, 1_800_000)
     private val youtube = "com.google.android.youtube.tv"
 
-    @Test fun postersSquaresAndWideImagesShareOneHeight() {
-        fun width(ratio: Int?) = shelfCardWidth(360, movie.copy(aspectCode = ratio).toProgram("another.video.app")!!.artAspect!!)
-        assertEquals(240, width(null))
-        assertEquals(240, width(5))
-        assertEquals(240, width(PreviewPrograms.ASPECT_RATIO_2_3))
-        assertEquals(360, width(PreviewPrograms.ASPECT_RATIO_1_1))
-        assertEquals(480, width(PreviewPrograms.ASPECT_RATIO_4_3))
-        assertEquals(540, width(PreviewPrograms.ASPECT_RATIO_3_2))
-        assertEquals(640, width(PreviewPrograms.ASPECT_RATIO_16_9))
+    @Test fun postersAndSquaresAreTallWideImagesAreShorterLikeTvos() {
+        fun size(ratio: Int?): Pair<Int, Int> {
+            val aspect = movie.copy(aspectCode = ratio).toProgram("another.video.app")!!.artAspect!!
+            val h = shelfArtHeight(aspect)
+            return shelfCardWidth(h, aspect) to h
+        }
+        assertEquals(297 to 446, size(null))
+        assertEquals(297 to 446, size(5))
+        assertEquals(297 to 446, size(PreviewPrograms.ASPECT_RATIO_2_3))
+        assertEquals(446 to 446, size(PreviewPrograms.ASPECT_RATIO_1_1))
+        assertEquals(501 to 376, size(PreviewPrograms.ASPECT_RATIO_4_3))
+        assertEquals(564 to 376, size(PreviewPrograms.ASPECT_RATIO_3_2))
+        assertEquals(668 to 376, size(PreviewPrograms.ASPECT_RATIO_16_9))
     }
 
     @Test fun youtubeVideoWithSquareArtStillUsesAWideCard() {
@@ -26,10 +30,12 @@ class TvListingsTest {
         assertEquals(16f / 9, clip.toProgram(youtube)!!.artAspect!!, 0f)
     }
 
-    @Test fun seeClapMovieAndSeriesWithOnlyABackdropUsePosterFrames() {
+    @Test fun seeClapBackdropKeepsItsWideFrameAndPosterItsTallOne() {
         for (type in listOf(PreviewPrograms.TYPE_MOVIE, PreviewPrograms.TYPE_TV_SERIES, PreviewPrograms.TYPE_TV_EPISODE)) {
-            val row = movie.copy(type = type, aspectCode = PreviewPrograms.ASPECT_RATIO_16_9)
-            assertEquals(2f / 3, row.toProgram()!!.artAspect!!, 0f)
+            val backdrop = movie.copy(type = type, aspectCode = PreviewPrograms.ASPECT_RATIO_16_9)
+            assertEquals(16f / 9, backdrop.toProgram()!!.artAspect!!, 0f)
+            val poster = movie.copy(type = type, aspectCode = 5)
+            assertEquals(2f / 3, poster.toProgram()!!.artAspect!!, 0f)
         }
     }
 

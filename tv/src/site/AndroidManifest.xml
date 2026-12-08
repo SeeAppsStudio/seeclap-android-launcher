@@ -1,8 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Version « site » seulement (jamais Google Play) : installer SeeClap depuis son site officiel
+<!-- Version « site », l'APK léger (jamais Google Play) : installer SeeClap depuis son site officiel
      sur les TV sans Google Play, et tenir à jour SeeClap et l'accueil. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Android 12+ : les mises à jour des apps que l'accueil a installées se posent sans question. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <!-- Le bouton Accueil sans accessibilité (HomeWatch) : la personne accorde « Superposer aux autres
+         applications » ; un petit service écoute l'appui sur Accueil, y compris après un redémarrage. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application>
+        <!-- Google bloque l'installation d'une app téléchargée qui demande l'accessibilité : l'APK léger n'en a pas. -->
+        <service android:name=".HomeGuardService" tools:node="remove" />
+        <activity android:name=".ProbeActivity" tools:node="remove" />
+
+        <!-- Son propre processus : pendant un film, seul ce petit écouteur reste en mémoire, pas l'accueil. -->
+        <service
+            android:name=".HomeWatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:process=":watch">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Reopens this TV home screen when the remote's Home button is pressed" />
+        </service>
+
+        <receiver
+            android:name=".HomeWatchStarter"
+            android:exported="false"
+            android:process=":watch">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
 </manifest>
