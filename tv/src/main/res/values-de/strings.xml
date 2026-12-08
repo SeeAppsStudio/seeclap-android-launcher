@@ -55,7 +55,7 @@
     <string name="install_failed_cancelled">Installation abgebrochen.</string>
     <string name="install_failed_store">Öffne den Store des Fernsehers, um SeeClap zu installieren.</string>
     <string name="appearance">Darstellung</string>
-    <string name="appearance_desc">Design, Uhr und Größe der Favoriten. Die Vorschau zeigt deine Änderungen sofort.</string>
+    <string name="appearance_desc">Design, SeeClap-Anzeige, Uhr und Größe der Favoriten. Die Vorschau zeigt deine Änderungen sofort.</string>
     <string name="favorites">Favoriten</string>
     <string name="favorites_desc">Die Apps im Glasband. SeeClap ist immer die erste.</string>
     <string name="remote">Fernbedienung</string>
@@ -65,7 +65,7 @@
     <string name="clean">Aufräumen und beschleunigen</string>
     <string name="clean_desc">Platz schaffen und stoppen, was unnötig läuft – für einen flüssigeren Fernseher.</string>
     <string name="free_space">%s frei</string>
-    <string name="seeclap_desc">Deine SeeClap-App: öffnen, aktualisieren.</string>
+    <string name="seeclap_desc">Deine SeeClap-App: öffnen, aktualisieren, die Anzeige auf dem Startbildschirm wählen.</string>
     <string name="tv_settings">TV-Einstellungen</string>
     <string name="tv_settings_desc">WLAN, Ton, Bild, Konten: die Einstellungen von Android.</string>
     <string name="restart_setup">Einrichtung neu starten</string>
@@ -85,6 +85,15 @@
     <string name="fav_size_5">5, größer</string>
     <string name="show_clock">Uhrzeit zeigen</string>
     <string name="show_clock_desc">Die Uhrzeit oben rechts.</string>
+    <string name="show_vpn">VPN anzeigen</string>
+    <string name="show_vpn_desc">Ein VPN-Zeichen neben der Uhrzeit, wenn auf dem Fernseher ein VPN aktiv ist.</string>
+    <string name="vpn_on">VPN aktiv</string>
+    <string name="update_seeclap">Aktualisieren</string>
+    <string name="update_on_store">Über %s aktualisieren</string>
+    <string name="home_style">SeeClap-Anzeige</string>
+    <string name="home_style_desc">Karussell: Der Titel füllt den Bildschirm und wechselt von selbst. Reihe: die Poster deiner Titel oben auf dem Bildschirm.</string>
+    <string name="home_style_carousel">Karussell</string>
+    <string name="home_style_row">Reihe</string>
     <string name="reduce_motion">Bewegung reduzieren</string>
     <string name="reduce_motion_desc">Weniger Animationen. Praktisch auf einer kleinen Box.</string>
     <string name="yes">Ein</string>
@@ -201,7 +210,6 @@
     <string name="setup_home_title">Die Home-Taste</string>
     <string name="setup_home_ready">Die Home-Taste der Fernbedienung öffnet jetzt SeeClap Launcher.</string>
     <string name="setup_home_try">Probier es: Drücke Home.</string>
-    <string name="setup_home_open_from_apps">Wenn Ihr Fernseher keinen Wechsel der Start-App erlaubt, öffnen Sie SeeClap Launcher in der App-Liste.</string>
     <string name="setup_home_role">Android fragt dich, welchen Startbildschirm du nutzen willst: Wähle SeeClap Launcher.</string>
     <string name="setup_home_guard">Auf diesem Fernseher behält Google die Home-Taste. Eine Android-Einstellung gibt sie SeeClap Launcher zurück.</string>
     <string name="setup_home_steps">1.  Drücke „Bedienungshilfen öffnen“.\n2.  Wähle „SeeClap Launcher – Home-Taste“.\n3.  Schalte es ein: Du kommst von selbst hierher zurück.</string>
@@ -210,6 +218,9 @@
     <string name="other_guard_text">„%s“ hält die Home-Taste auch und kommt vor SeeClap Launcher: Schalte es unter Bedienungshilfen aus.</string>
     <string name="setup_home_not_yet">Noch nicht eingeschaltet. Versuche es erneut oder wähle „Später“.</string>
     <string name="setup_home_restricted">Bei eingeschränkter Einstellung öffne die Android-App-Info für SeeClap Launcher oder wähle Später.</string>
+    <string name="open_overlay">Einstellung öffnen</string>
+    <string name="setup_watch_steps">1.  Drücke „Einstellung öffnen“.\n2.  Wähle SeeClap Launcher und schalte es ein.\n3.  Komm mit Zurück hierher zurück.</string>
+    <string name="watch_text">Auf diesem Fernseher behält Google die Home-Taste. Damit du hierher zurückkommst, schalte „Über anderen Apps einblenden“ für SeeClap Launcher ein. Über deinen Apps wird nichts angezeigt: Es öffnet sich nur wieder, wenn du Home drückst.</string>
     <string name="setup_remote_title">Eine Taste für SeeClap</string>
     <string name="setup_remote_text">Drücke die Taste der Fernbedienung, die SeeClap öffnen soll, zum Beispiel YouTube oder Netflix. Langes Drücken öffnet weiterhin die ursprüngliche App.</string>
     <string name="setup_remote_streamer">Fernbedienung des Google TV Streamer: Die Sterntaste lässt sich auch in den Einstellungen des Fernsehers belegen.</string>

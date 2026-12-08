@@ -6,7 +6,7 @@ Auf einem Fernseher oder einer Box mit Android TV ab Version 7 zeigt SeeClap Lau
 
 **Downloader by AFTVnews** · Code für die Eingabe in Downloader **`6812755`**. [Mit Downloader installieren](https://seeclap.com/de/android-launcher/tv/#downloader)
 
-1. [SeeClap Launcher 1.0.1 für deinen Fernseher herunterladen (APK)](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.1/seeclap-launcher-4.apk).
+1. [SeeClap Launcher 1.0.4 für deinen Fernseher herunterladen (APK)](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.4/seeclap-launcher-7.apk).
 2. Hast du die Datei auf dem Fernseher heruntergeladen, öffne sie dort. Hast du sie auf dem Computer, kopiere sie auf einen USB-Stick und öffne sie am Fernseher mit dem Dateimanager.
 3. Blockiert Android die Installation, öffne die angebotenen Einstellungen. Erlaube unter Android 8 oder neuer der App, die die Datei öffnet, **unbekannte Apps zu installieren**. Aktiviere unter Android 7 vorübergehend **Unbekannte Quellen** in den Sicherheitseinstellungen.
 4. Kehre zur Datei zurück, bestätige **Installieren** und schalte dieselbe Berechtigung anschließend wieder aus. Öffne **SeeClap Launcher** über die App-Liste des Fernsehers.

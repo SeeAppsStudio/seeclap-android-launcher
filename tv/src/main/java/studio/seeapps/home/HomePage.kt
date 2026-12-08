@@ -16,6 +16,20 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
+internal fun seeClapRowCards(programs: List<Program>, liveSection: String): List<Program> = programs
+    .sortedBy { it.shelfOrder }
+    .map {
+        it.copy(
+            image = it.poster,
+            artAspect = if (it.live) 1f else 2f / 3,
+            section = it.group ?: if (it.live) liveSection else it.section,
+        )
+    }
+
+    .groupBy { it.section }.values.flatten()
+
+internal fun seeClapCarousel(programs: List<Program>): List<Program> = programs.filter { it.carousel }.take(8)
+
 class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
     override val view: View get() = this
     private val prefs = Prefs.get(act)
@@ -75,6 +89,8 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
 
     private var lastFav = 0
     private var programs: List<Program> = emptyList()
+
+    private var heroes: List<Program> = emptyList()
     private var heroIndex = 0
     private var heroPkg = ""
     private var scroll = 0f
@@ -171,7 +187,7 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
         removeView(dots)
         addView(dots, LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.px(bandTop - 44) })
         shelf.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, Ui.px(ProgramShelf.HEIGHT)).apply {
-            topMargin = Ui.px((bandTop - ProgramShelf.HEIGHT) / 2 - 8)
+            topMargin = Ui.px(ProgramShelf.TOP)
         }
 
         lastFav = lastFav.coerceIn(0, max(0, favTiles.size - 1))
@@ -339,11 +355,37 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
         }
     }
 
-    private fun current(): Program? = if (source?.legacy == false) programs.getOrNull(heroIndex) else null
+    private val carousel get() = source?.legacy == false && prefs.homeStyle != Prefs.STYLE_ROW
+
+    private fun current(): Program? = if (carousel) heroes.getOrNull(heroIndex) else null
 
     private fun updateShelf() {
-        val cards = if (source?.legacy == true) programs else emptyList()
+        val cards = when (source?.legacy) {
+            true -> programs
+            false -> if (carousel) emptyList() else seeClapRowCards(programs, act.getString(R.string.live_now))
+            null -> emptyList()
+        }
         shelf.display(heroPkg, cards, state == State.QUIET && act.homeBackdropVisible())
+    }
+
+    fun applyStyle() {
+        if (state == State.INFO) {
+            setState(State.QUIET)
+            if (hasFocus()) entry()?.requestFocus()
+        }
+        heroIndex = 0
+        heroFor(heroPkg)
+    }
+
+    fun onNetworkBack() {
+        if (!resumed) return
+        shelf.retryImages()
+        val p = current() ?: return
+        val image = p.image
+        val logo = p.logo
+        val imageMissing = image != null && act.backdrop.current?.key != "img:$image"
+        val logoMissing = logo != null && logoCache.get(logo) == null
+        if (act.homeBackdropVisible() && (imageMissing || logoMissing)) heroFor(heroPkg)
     }
 
     private fun heroFor(pkg: String) {
@@ -351,13 +393,14 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
             heroPkg = pkg
             heroIndex = 0
             programs = emptyList()
+            heroes = emptyList()
             source = null
             refreshProgramSource()
         }
         if (!act.homeBackdropVisible()) return
         if (state == State.QUIET && needsTvPermission(pkg)) act.offerTvListings()
         updateShelf()
-        dots.count = if (source?.legacy == false) programs.size else 0
+        dots.count = if (carousel) heroes.size else 0
         val p = current()
         if (p == null) {
             showWallpaper()
@@ -469,7 +512,7 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
     }
 
     private fun advance(d: Int) {
-        val list = programs
+        val list = heroes
         if (current() == null || list.size < 2) return
         heroIndex = (heroIndex + d + list.size) % list.size
         heroFor(heroPkg)
@@ -477,13 +520,14 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
 
     private fun restartTicker() {
         stopTicker()
-        if (act.homeBackdropVisible() && state == State.QUIET && !Ui.reduceMotion && current() != null && programs.size > 1) postDelayed(ticker, 8000)
+        if (act.homeBackdropVisible() && state == State.QUIET && !Ui.reduceMotion && current() != null && heroes.size > 1) postDelayed(ticker, 8000)
     }
 
     private fun stopTicker() { removeCallbacks(ticker) }
 
     fun onResumeHome() {
         resumed = true
+        shelf.retryImages()
         refreshProgramSource()
         if (act.homeBackdropVisible()) refreshWallpaper()
         restartTicker()
@@ -536,8 +580,9 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
 
     private fun displayPrograms(list: List<Program>) {
         programs = list
-        if (heroIndex >= list.size) heroIndex = 0
-        if (list.isEmpty() && state == State.INFO) {
+        heroes = seeClapCarousel(list)
+        if (heroIndex >= heroes.size) heroIndex = 0
+        if (heroes.isEmpty() && state == State.INFO) {
             setState(State.QUIET)
             if (hasFocus()) entry()?.requestFocus()
         }

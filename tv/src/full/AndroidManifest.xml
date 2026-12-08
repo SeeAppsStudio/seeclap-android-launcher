@@ -1,27 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Version « full » (jamais Google Play) : comme « site », avec la garde par l'accessibilité du manifeste principal.
+     Canal de mise à jour à part : downloads.seeapps.studio/seeclap-launcher/android/full/. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12+ : les mises à jour des apps que l'accueil a installées se posent sans question. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
-
-    <application>
-        <activity
-            android:name=".ProbeActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:noHistory="true"
-            android:theme="@android:style/Theme.NoDisplay" />
-
-        <!-- Le bouton Accueil et le bouton choisi pour SeeClap. Activé par la personne (Accessibilité). -->
-        <service
-            android:name=".HomeGuardService"
-            android:exported="true"
-            android:label="@string/guard_name"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/guard" />
-        </service>
-    </application>
 </manifest>

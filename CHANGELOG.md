@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.4
+
+- Light APK: on Google TV, the Home button brings you back to the launcher without an accessibility service. Allow "Display over other apps" when the launcher asks; a long press still opens the TV's quick panel.
+- The time now sits in a glass capsule at the top right. A VPN badge appears next to it while a VPN is on for the TV; it can be hidden in Settings.
+- Program rows look closer to Apple TV: larger posters, a large row title and a progress bar inside the picture.
+- Wide pictures published by SeeClap are no longer cropped into a narrow poster.
+- Holding OK on SeeClap now offers Update (or its Google Play or Amazon page when a store installed it) and the choice of how SeeClap's programs appear: Carousel or Row. The same choice is in Settings › Appearance and Settings › SeeClap.
+- Program pictures that could not load while the TV had no Internet now come back on their own once it is connected.
+- In Row mode, SeeClap's programs appear exactly like Apple TV's Top Shelf: the same sections and titles, vertical posters for movies and series, and each channel's logo in a square (this needs a SeeClap version that shares them).
+- In option windows, the highlighted line and its shadow are no longer cut off at the sides.
+- A program picture that was saved damaged is downloaded again instead of staying blank.
+
 ## 1.0.2 · Complete edition
 
 - Install the complete signed APK with ADB from a computer. The optional Home-button service and remote shortcut are available in this edition.

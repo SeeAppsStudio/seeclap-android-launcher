@@ -13,7 +13,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RES = os.path.join(HERE, "..", "..", "tv", "src", "main", "res")
+ROOT = os.path.join(HERE, "..", "..")
 # code de fichier -> dossier Android (l'anglais est la langue par défaut)
 LANGS = {"en": "values", "fr": "values-fr", "de": "values-de", "es": "values-es", "it": "values-it",
          "nl": "values-nl", "pt": "values-pt", "ru": "values-ru", "sv": "values-sv", "tr": "values-tr",
@@ -57,22 +57,28 @@ def main():
     if errors:
         print("\n".join(errors))
         sys.exit(1)
-    for code, folder in LANGS.items():
-        out = os.path.join(RES, folder)
-        os.makedirs(out, exist_ok=True)
-        lines = ['<?xml version="1.0" encoding="utf-8"?>',
-                 "<!-- Généré par tools/strings/build.py : modifier tools/strings/%s.py, pas ce fichier. -->" % code,
-                 "<resources>"]
-        for k in ref:
-            if k == "app_name" and folder != "values":
-                continue
-            v = tables[code][k]
-            attr = ' translatable="false"' if k == "app_name" else ""
-            fmt = ' formatted="false"' if "%" in v and not FORMAT.search(v) else ""
-            lines.append(f'    <string name="{k}"{attr}{fmt}>{escape(v)}</string>')
-        lines.append("</resources>")
-        with open(os.path.join(out, "strings.xml"), "w", encoding="utf-8") as f:
-            f.write("\n".join(lines) + "\n")
+    car_common = {"app_name", "tab_apps", "tab_settings"}
+    for edition, keys in (("tv", [k for k in ref if not k.startswith("car_")]),
+                          ("car", [k for k in ref if k.startswith("car_") or k in car_common])):
+        # Le dépôt public n'a que l'édition TV : une édition absente n'est pas créée.
+        if not os.path.isdir(os.path.join(ROOT, edition)):
+            continue
+        for code, folder in LANGS.items():
+            out = os.path.join(ROOT, edition, "src", "main", "res", folder)
+            os.makedirs(out, exist_ok=True)
+            lines = ['<?xml version="1.0" encoding="utf-8"?>',
+                     "<!-- Généré par tools/strings/build.py : modifier tools/strings/%s.py, pas ce fichier. -->" % code,
+                     "<resources>"]
+            for k in keys:
+                if k == "app_name" and folder != "values":
+                    continue
+                v = tables[code][k]
+                attr = ' translatable="false"' if k == "app_name" else ""
+                fmt = ' formatted="false"' if "%" in v and not FORMAT.search(v) else ""
+                lines.append(f'    <string name="{k}"{attr}{fmt}>{escape(v)}</string>')
+            lines.append("</resources>")
+            with open(os.path.join(out, "strings.xml"), "w", encoding="utf-8") as f:
+                f.write("\n".join(lines) + "\n")
     print(f"{len(ref)} textes × {len(LANGS)} langues")
 
 

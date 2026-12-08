@@ -56,7 +56,7 @@
     <string name="install_failed_cancelled">Installation cancelled.</string>
     <string name="install_failed_store">Open the TV\'s store to install SeeClap.</string>
     <string name="appearance">Appearance</string>
-    <string name="appearance_desc">Change the theme, clock and favorite tile size. The preview updates as you choose.</string>
+    <string name="appearance_desc">Change the theme, SeeClap display, clock and favorite tile size. The preview updates as you choose.</string>
     <string name="favorites">Favorites</string>
     <string name="favorites_desc">The apps in the glass shelf. SeeClap is always first.</string>
     <string name="remote">Remote</string>
@@ -66,7 +66,7 @@
     <string name="clean">Clean up and speed up</string>
     <string name="clean_desc">Free up space and stop what runs for nothing, for a smoother TV.</string>
     <string name="free_space">%s free</string>
-    <string name="seeclap_desc">Your SeeClap app: open it, update it.</string>
+    <string name="seeclap_desc">Your SeeClap app: open it, update it, choose how it shows on the home screen.</string>
     <string name="tv_settings">TV settings</string>
     <string name="tv_settings_desc">Wi-Fi, sound, picture, accounts: Android\'s settings.</string>
     <string name="restart_setup">Run setup again</string>
@@ -86,6 +86,15 @@
     <string name="fav_size_5">5, bigger</string>
     <string name="show_clock">Show the time</string>
     <string name="show_clock_desc">The time, top right.</string>
+    <string name="show_vpn">Show VPN</string>
+    <string name="show_vpn_desc">A VPN badge next to the time when a VPN is on for this TV.</string>
+    <string name="vpn_on">VPN on</string>
+    <string name="update_seeclap">Update</string>
+    <string name="update_on_store">Update on %s</string>
+    <string name="home_style">SeeClap display</string>
+    <string name="home_style_desc">Carousel: the program fills the screen and changes on its own. Row: posters of your programs at the top of the screen.</string>
+    <string name="home_style_carousel">Carousel</string>
+    <string name="home_style_row">Row</string>
     <string name="reduce_motion">Reduce motion</string>
     <string name="reduce_motion_desc">Fewer animations. Useful on a small box.</string>
     <string name="yes">On</string>
@@ -202,7 +211,6 @@
     <string name="setup_home_title">The Home button</string>
     <string name="setup_home_ready">The remote\'s Home button now opens SeeClap Launcher.</string>
     <string name="setup_home_try">Try it: press Home.</string>
-    <string name="setup_home_open_from_apps">If your TV cannot change its Home app, open SeeClap Launcher from your apps.</string>
     <string name="setup_home_role">Android will ask which Home screen to use: choose SeeClap Launcher.</string>
     <string name="setup_home_guard">On this TV, Google keeps the Home button. An Android setting lets SeeClap Launcher take it back.</string>
     <string name="setup_home_steps">1.  Press “Open Accessibility”.\n2.  Choose “SeeClap Launcher – Home button”.\n3.  Turn it on: you come back here on your own.</string>
@@ -211,6 +219,9 @@
     <string name="other_guard_text">“%s” also holds the Home button and goes before SeeClap Launcher: turn it off in Accessibility.</string>
     <string name="setup_home_not_yet">Not turned on yet. Try again, or choose “Later”.</string>
     <string name="setup_home_restricted">If Android restricts this setting, check the app info for SeeClap Launcher or choose Later.</string>
+    <string name="open_overlay">Open the setting</string>
+    <string name="setup_watch_steps">1.  Press “Open the setting”.\n2.  Choose SeeClap Launcher and turn it on.\n3.  Come back here with Back.</string>
+    <string name="watch_text">On this TV, Google keeps the Home button. To come back here, turn on “Display over other apps” for SeeClap Launcher. Nothing is shown over your apps: it only reopens when you press Home.</string>
     <string name="setup_remote_title">A button for SeeClap</string>
     <string name="setup_remote_text">Press the remote button that should open SeeClap, for example YouTube or Netflix. A long press will still open the original app.</string>
     <string name="setup_remote_streamer">Google TV Streamer remote: the star button can also be set in the TV\'s settings.</string>

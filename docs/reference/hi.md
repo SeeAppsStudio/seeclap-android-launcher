@@ -6,7 +6,7 @@ Android TV 7 या इसके बाद के वर्शन वाले �
 
 **Downloader by AFTVnews** · Downloader में डालने वाला कोड **`6812755`**. [Downloader से इंस्टॉल करें](https://seeclap.com/hi/android-launcher/tv/#downloader)
 
-1. [SeeClap Launcher 1.0.1 का APK डाउनलोड करें](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.1/seeclap-launcher-4.apk)।
+1. [SeeClap Launcher 1.0.4 का APK डाउनलोड करें](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.4/seeclap-launcher-7.apk)।
 2. टीवी के ब्राउज़र से फ़ाइल डाउनलोड करें या कंप्यूटर से उसे पेन ड्राइव में कॉपी करें। पेन ड्राइव टीवी में लगाएँ और फ़ाइल मैनेजर से फ़ाइल खोलें।
 3. अगर Android इंस्टॉलेशन रोकता है, तो उसके बताए सेटिंग्स पेज को खोलें। Android 8 या इसके बाद के वर्शन में फ़ाइल खोलने वाले ऐप को **अनजान ऐप्स इंस्टॉल करने** की अनुमति दें। Android 7 में सुरक्षा सेटिंग्स में **अज्ञात स्रोत** को कुछ देर के लिए चालू करें।
 4. फ़ाइल पर लौटें, **इंस्टॉल करें** की पुष्टि करें और फिर वही अनुमति बंद कर दें। टीवी की ऐप सूची में **SeeClap Launcher** खोलें।

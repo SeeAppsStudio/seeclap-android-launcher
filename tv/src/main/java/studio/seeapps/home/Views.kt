@@ -42,57 +42,6 @@ fun roundOutline(radius: () -> Float) = object : ViewOutlineProvider() {
     override fun getOutline(view: View, outline: Outline) = outline.setRoundRect(0, 0, view.width, view.height, radius())
 }
 
-object Squircle {
-
-    const val ROUND = 0.20f
-    private const val K = 1.52866483f
-
-    private val C = floatArrayOf(
-        1.08849323f, 0f, 0.86840689f, 0f, 0.63149399f, 0.07491100f,
-        0.37282392f, 0.16905899f, 0.16905899f, 0.37282392f, 0.07491100f, 0.63149399f,
-        0f, 0.86840689f, 0f, 1.08849323f, 0f, K)
-
-    fun into(path: Path, l: Float, t: Float, r: Float, b: Float, radius: Float): Path {
-        path.reset()
-        val rad = minOf(radius, (r - l) / (2 * K), (b - t) / (2 * K))
-        if (rad < 0.5f) {
-            path.addRect(l, t, r, b, Path.Direction.CW)
-            return path
-        }
-        val s = K * rad
-        path.moveTo(l + s, t)
-        path.lineTo(r - s, t)
-        corner(path, r, t, -1f, 0f, 0f, 1f, rad)
-        path.lineTo(r, b - s)
-        corner(path, r, b, 0f, -1f, -1f, 0f, rad)
-        path.lineTo(l + s, b)
-        corner(path, l, b, 1f, 0f, 0f, -1f, rad)
-        path.lineTo(l, t + s)
-        corner(path, l, t, 0f, 1f, 1f, 0f, rad)
-        path.close()
-        return path
-    }
-
-    private fun corner(p: Path, cx: Float, cy: Float, ux: Float, uy: Float, vx: Float, vy: Float, rad: Float) {
-        for (i in 0 until 18 step 6) p.cubicTo(
-            cx + (C[i] * ux + C[i + 1] * vx) * rad, cy + (C[i] * uy + C[i + 1] * vy) * rad,
-            cx + (C[i + 2] * ux + C[i + 3] * vx) * rad, cy + (C[i + 2] * uy + C[i + 3] * vy) * rad,
-            cx + (C[i + 4] * ux + C[i + 5] * vx) * rad, cy + (C[i + 4] * uy + C[i + 5] * vy) * rad)
-    }
-}
-
-fun squircleOutline(radius: () -> Float) = object : ViewOutlineProvider() {
-    private val path = Path()
-
-    @Suppress("DEPRECATION")
-    override fun getOutline(view: View, outline: Outline) {
-        Squircle.into(path, 0f, 0f, view.width.toFloat(), view.height.toFloat(), radius())
-        if (Build.VERSION.SDK_INT >= 30) outline.setPath(path)
-        else if (path.isConvex) outline.setConvexPath(path)
-        else outline.setRoundRect(0, 0, view.width, view.height, radius())
-    }
-}
-
 class FocusFraction(private val view: View, private val onChange: (Float) -> Unit) {
     var value = 0f
         private set
@@ -484,6 +433,29 @@ class ProgressView(context: Context, private val trackAlpha: Float = 0.3f) : Vie
     }
 }
 
+class VpnBadge(context: Context) : View(context), ThemeAware {
+    companion object {
+        const val W = 47
+        const val H = 24
+    }
+
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+
+    override fun applyColors() = invalidate()
+
+    override fun onDraw(canvas: Canvas) {
+        fill.color = Ui.ink(0.9f)
+        val r = Ui.pxf(6.5f)
+        canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, fill)
+        text.typeface = Ui.bold
+        text.textSize = Ui.pxf(16)
+        text.letterSpacing = 0.04f
+        text.color = if (Ui.isDay) Color.WHITE else Ui.INK
+        canvas.drawText("VPN", width / 2f, height / 2f - (text.descent() + text.ascent()) / 2, text)
+    }
+}
+
 class IconDrawable(private val kind: String) : Drawable() {
     var color = Ui.ink()
         set(v) { field = v; invalidateSelf() }
@@ -515,6 +487,7 @@ class IconDrawable(private val kind: String) : Drawable() {
             "tv" -> { canvas.drawRoundRect(2.5f, 4.5f, 21.5f, 17f, 2.5f, 2.5f, p); canvas.drawLine(8f, 20.5f, 16f, 20.5f, p) }
             "clock" -> { canvas.drawCircle(12f, 12f, 9f, p); path.moveTo(12f, 7f); path.lineTo(12f, 12f); path.lineTo(15.5f, 14f); canvas.drawPath(path, p) }
             "motion" -> { canvas.drawLine(4f, 8f, 14f, 8f, p); canvas.drawLine(7f, 12f, 20f, 12f, p); canvas.drawLine(4f, 16f, 14f, 16f, p) }
+            "layout" -> { canvas.drawRoundRect(3f, 3.5f, 21f, 13.5f, 2.5f, 2.5f, p); canvas.drawRoundRect(3f, 16.5f, 8.5f, 20.5f, 1.5f, 1.5f, p); canvas.drawRoundRect(9.25f, 16.5f, 14.75f, 20.5f, 1.5f, 1.5f, p); canvas.drawRoundRect(15.5f, 16.5f, 21f, 20.5f, 1.5f, 1.5f, p) }
             "size" -> { canvas.drawRoundRect(3f, 6f, 12f, 18f, 2f, 2f, p); canvas.drawRoundRect(14f, 9f, 21f, 15f, 2f, 2f, p) }
             "update" -> { path.addArc(RectF(4f, 4f, 20f, 20f), -60f, 300f); path.moveTo(16.5f, 2.8f); path.lineTo(16.6f, 6.6f); path.lineTo(12.9f, 6.9f); canvas.drawPath(path, p) }
             "restart" -> { path.addArc(RectF(4f, 4f, 20f, 20f), 200f, 300f); path.moveTo(4.2f, 6f); path.lineTo(5.4f, 9.8f); path.lineTo(9.2f, 8.8f); canvas.drawPath(path, p) }
