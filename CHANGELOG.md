@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- In setup, once you turn on the Home button and come back, the confirmation no longer appears on top of the list of steps.
+
 ## 1.0.4
 
 - Light APK: on Google TV, the Home button brings you back to the launcher without an accessibility service. Allow "Display over other apps" when the launcher asks; a long press still opens the TV's quick panel.

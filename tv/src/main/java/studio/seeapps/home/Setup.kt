@@ -76,9 +76,7 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
         val total = flow.size - 2
         val index = flow.indexOf(next)
         counter.text = if (next == Step.WELCOME || next == Step.DONE) "" else act.getString(R.string.step_of, index, total)
-        status.text = ""
-        steps.text = ""
-        note.text = ""
+        clearTexts()
         grid.visibility = View.GONE
         themePicker?.visibility = if (next == Step.THEME) View.VISIBLE else View.GONE
         when (next) {
@@ -96,6 +94,12 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
         }
         alpha = 0.6f
         glide(alpha = 1f, duration = 220)
+    }
+
+    private fun clearTexts() {
+        status.text = ""
+        steps.text = ""
+        note.text = ""
     }
 
     private fun page(iconKind: String, titleRes: Int, text: String, actions: List<Pair<String, () -> Unit>>) {
@@ -140,6 +144,7 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
     }
 
     private fun seeclapStep() {
+        clearTexts()
         setIcon("seeclap")
         if (SeeClap.installedPackage(act) != null) {
             title.text = s(R.string.setup_seeclap_ok_title)
@@ -241,6 +246,7 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
     }
 
     private fun homeStep() {
+        clearTexts()
         setIcon("home")
         title.text = s(R.string.setup_home_title)
         when {
@@ -297,6 +303,7 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
     }
 
     private fun remoteStep() {
+        clearTexts()
         setIcon("remote")
         title.text = s(R.string.setup_remote_title)
         if (HomeGuardService.running == null) {

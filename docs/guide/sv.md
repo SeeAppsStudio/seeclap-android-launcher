@@ -33,7 +33,7 @@ Direktadress till APK-filen · [downloads.seeapps.studio/launcher/tv.apk](https:
 
 APK-filen är en färdig installationsfil för tv:n.
 
-1. [Ladda ner APK-filen för SeeClap Launcher 1.0.4](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.4/seeclap-launcher-7.apk).
+1. [Ladda ner APK-filen för SeeClap Launcher 1.0.5](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.5/seeclap-launcher-8.apk).
 2. Kopiera filen till ett USB-minne, sätt det i tv:n och öppna filen med tv:ns filhanterare.
 3. Om tv:n ber om tillstånd att installera appen, ge tillståndet och stäng av det igen efter installationen. Öppna **SeeClap Launcher** och följ guiden på skärmen.
 
