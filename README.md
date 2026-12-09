@@ -25,7 +25,7 @@ The light edition keeps the app shelf and program carousel. You can make it your
 
 **With a USB drive**
 
-[Download the light edition for Android TV (signed APK)](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.4/seeclap-launcher-7.apk). Copy it to a USB drive, open it on the TV with a file manager, then select **Install**. If Android asks for installation permission, turn it off again afterward. Open **SeeClap Launcher** and follow the on-screen setup. [Step-by-step guide](docs/guide/en.md)
+[Download the light edition for Android TV (signed APK)](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.5/seeclap-launcher-8.apk). Copy it to a USB drive, open it on the TV with a file manager, then select **Install**. If Android asks for installation permission, turn it off again afterward. Open **SeeClap Launcher** and follow the on-screen setup. [Step-by-step guide](docs/guide/en.md)
 
 Both editions use the same app and signing key and have separate update channels. Android can refuse a switch to an older build.
 

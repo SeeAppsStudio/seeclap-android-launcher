@@ -33,7 +33,7 @@ Endereço direto do APK · [downloads.seeapps.studio/launcher/tv.apk](https://do
 
 O APK está pronto a instalar. Não precisas de compilar nada.
 
-1. [Transfere o SeeClap Launcher 1.0.4 (APK)](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.4/seeclap-launcher-7.apk).
+1. [Transfere o SeeClap Launcher 1.0.5 (APK)](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.5/seeclap-launcher-8.apk).
 2. Copia-o para uma pen USB, liga-a à TV e abre o ficheiro com um gestor de ficheiros.
 3. Se o Android pedir autorização, permite a instalação e retira a permissão quando terminar. Abre o **SeeClap Launcher** e segue o assistente.
 

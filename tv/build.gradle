@@ -18,8 +18,8 @@ android {
         minSdk 24
         targetSdk 36
         // 3 et 4 : 1.0.1 (léger) ; 5 : 1.0.2 (complet). Chaque nouvel APK doit passer au-dessus.
-        versionCode 7
-        versionName '1.0.4'
+        versionCode 8
+        versionName '1.0.5'
         // Où l'accueil cherche ses propres mises à jour quand il ne vient pas de Google Play (latest.json et l'APK).
         buildConfigField 'String', 'SELF_UPDATE_DIR', '"https://downloads.seeapps.studio/seeclap-launcher/android/"'
     }
