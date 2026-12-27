@@ -19,6 +19,9 @@ import android.os.Looper
 class HomeWatchService : Service() {
     private val handler = Handler(Looper.getMainLooper())
 
+    private var homeButton = true
+    private var watch: LiveWatch? = null
+
     private val open = Runnable { bringHome() }
 
     private val again = Runnable { if (!homeInFront()) bringHome() }
@@ -26,7 +29,7 @@ class HomeWatchService : Service() {
     private val homeKey = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
 
-            if (intent.getStringExtra("reason") != "homekey") return
+            if (!homeButton || intent.getStringExtra("reason") != "homekey") return
             handler.removeCallbacks(open)
             handler.removeCallbacks(again)
             handler.post(open)
@@ -63,12 +66,20 @@ class HomeWatchService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val (home, alerts) = HomeWatch.read(this, intent)
+        homeButton = home
         foreground()
+
+        if (watch?.config != alerts) {
+            watch?.stop()
+            watch = alerts?.let { LiveWatch(this, it) }
+        }
         return START_STICKY
     }
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(homeKey) }
+        watch?.stop()
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
@@ -76,7 +87,7 @@ class HomeWatchService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     private fun foreground() {
-        val title = getString(R.string.home_button)
+        val title = getString(if (homeButton) R.string.home_button else R.string.live_title)
         val builder = if (Build.VERSION.SDK_INT >= 26) {
             getSystemService(NotificationManager::class.java)
                 ?.createNotificationChannel(NotificationChannel(CHANNEL, title, NotificationManager.IMPORTANCE_MIN))

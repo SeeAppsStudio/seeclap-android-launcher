@@ -33,7 +33,7 @@
     <string name="resume">Devam et</string>
     <string name="watch">İzle</string>
     <string name="from_start">Baştan</string>
-    <string name="minutes_left">%d dk kaldı</string>
+    <string name="time_left">%s kaldı</string>
     <string name="key_red">kırmızı</string>
     <string name="key_green">yeşil</string>
     <string name="key_yellow">sarı</string>
@@ -88,6 +88,33 @@
     <string name="show_vpn">VPN\'i göster</string>
     <string name="show_vpn_desc">TV\'de bir VPN açıkken saatin yanında VPN etiketi.</string>
     <string name="vpn_on">VPN açık</string>
+    <string name="live_title">Kripto ve döviz</string>
+    <string name="live_desc">Takip ettiklerini işaretle, ana ekran sol üstte göstersin. Ücretsizdir; hiçbir şey işaretlenmedikçe hiçbir şey görünmez.</string>
+    <string name="live_coins">Kripto paralar</string>
+    <string name="live_coins_desc">Fiyat ve 24 saatteki değişimi. 5 dakikada bir güncellenir.</string>
+    <string name="live_rates">Dövizler</string>
+    <string name="live_rates_desc">Merkez bankalarının 30 günlük referans kurları. Günde birkaç kez değişir: gerçek zamanlı değildir.</string>
+    <string name="live_currency">Fiyatların para birimi</string>
+    <string name="live_currency_desc">Fiyatların gösterildiği para birimi.</string>
+    <string name="live_on_home">Ana ekranda göster</string>
+    <string name="live_on_home_desc">Menünün solunda bir kapsül. Hepsini görmek için “Ana Sayfa”dayken Sol\'a bas.</string>
+    <string name="live_alerts">Bana haber ver</string>
+    <string name="live_alerts_desc">Takip ettiğin bir kripto para bir günde yüzde 5\'ten fazla değişince sağ üstte bir bildirim.</string>
+    <string name="live_alerts_home">Ana ekranda</string>
+    <string name="live_alerts_always">Film izlerken bile</string>
+    <string name="live_overlay_text">Film izlerken haber verebilmesi için SeeClap Launcher için “Diğer uygulamaların üzerinde göster”i aç. Yalnızca bu bildirimler birkaç saniye görünür.</string>
+    <string name="live_sources">Veriler nereden geliyor</string>
+    <string name="live_sources_desc">Ücretsiz hizmetlerden. TV\'n onlardan yalnızca işaretlediklerini ister.</string>
+    <string name="live_credit_coins">Kripto paralar: veriler CoinLore\'dan (coinlore.com)</string>
+    <string name="live_credit_rates">Dövizler: Frankfurter (frankfurter.dev)</string>
+    <string name="live_choose">Takip edilecekleri seç</string>
+    <string name="live_empty">Takip etmek istediklerini seç: burada görünecek.</string>
+    <string name="live_waiting">Veriler geliyor. Hiçbir şey görünmezse internet bağlantını kontrol et.</string>
+    <string name="live_updated">Kurlar güncellendi: %s</string>
+    <string name="live_silent">Şu anda yanıt yok. Otomatik olarak yeniden denenecek.</string>
+    <string name="live_range">30 günde: %1$s ile %2$s arası</string>
+    <string name="live_day">24 saatte %s</string>
+    <string name="live_unfollow">Takibi bırak</string>
     <string name="update_seeclap">Güncelle</string>
     <string name="update_on_store">%s üzerinden güncelle</string>
     <string name="home_style">SeeClap görünümü</string>
@@ -211,6 +238,7 @@
     <string name="setup_home_ready">Kumandanın Ana Sayfa düğmesi artık SeeClap Launcher\'u açıyor.</string>
     <string name="setup_home_try">Dene: Ana Sayfa\'ya bas.</string>
     <string name="setup_home_role">Android hangi ana ekranı kullanacağını soracak: SeeClap Launcher\'u seç.</string>
+    <string name="setup_role_steps">1.  “SeeClap Launcher\'u seç” düğmesine bas.\n2.  SeeClap Launcher\'u işaretle.\n3.  “İptal”in yanındaki düğmeyle onayla.</string>
     <string name="setup_home_guard">Bu TV\'de Ana Sayfa düğmesi Google\'da kalıyor. Bir Android ayarı SeeClap Launcher\'un onu geri almasını sağlar.</string>
     <string name="setup_home_steps">1.  “Erişilebilirliği aç”a bas.\n2.  “SeeClap Launcher – Ana Sayfa düğmesi”ni seç.\n3.  Aç: kendiliğinden buraya dönersin.</string>
     <string name="setup_home_other_guard">“%s” Ana Sayfa düğmesini zaten tutuyor: aynı sayfada önce onu kapat.</string>
@@ -220,7 +248,7 @@
     <string name="setup_home_restricted">Android ayarı kısıtlarsa SeeClap Launcher’ın uygulama bilgilerini açın veya Daha sonra seçeneğini seçin.</string>
     <string name="open_overlay">Ayarı aç</string>
     <string name="setup_watch_steps">1.  “Ayarı aç”a bas.\n2.  SeeClap Launcher\'u seç ve aç.\n3.  Geri ile buraya dön.</string>
-    <string name="watch_text">Bu TV\'de Ana Sayfa düğmesi Google\'da kalıyor. Buraya dönmek için SeeClap Launcher için “Diğer uygulamaların üzerinde göster”i aç. Uygulamalarının üzerinde hiçbir şey gösterilmez: yalnızca Ana Sayfa\'ya bastığında yeniden açılır.</string>
+    <string name="watch_text">Bu TV\'de Ana Sayfa düğmesi Google\'da kalıyor. Buraya dönmek için SeeClap Launcher için “Diğer uygulamaların üzerinde göster”i aç. Sen istemedikçe uygulamalarının üzerinde hiçbir şey gösterilmez: yalnızca Ana Sayfa\'ya bastığında yeniden açılır.</string>
     <string name="setup_remote_title">SeeClap için bir düğme</string>
     <string name="setup_remote_text">SeeClap\'i açacak kumanda düğmesine bas, örneğin YouTube ya da Netflix. Uzun basmak yine asıl uygulamayı açar.</string>
     <string name="setup_remote_streamer">Google TV Streamer kumandası: yıldız düğmesi TV ayarlarından da ayarlanabilir.</string>
@@ -229,4 +257,5 @@
     <string name="setup_clean_text">SeeClap Launcher önbellekleri boşaltabilir ve boşuna çalışanları durdurabilir. İznin olmadan hiçbir şey silinmez.</string>
     <string name="setup_done_title">Her şey hazır</string>
     <string name="setup_done_text">Buraya dönmek için istediğin zaman Ana Sayfa\'ya bas.</string>
+    <string name="setup_done_no_home">Buraya dönmek için uygulama listenden SeeClap Launcher\'u aç. Ana Sayfa düğmesini istediğin zaman Ayarlar › Ana Sayfa düğmesi bölümünden açabilirsin.</string>
 </resources>

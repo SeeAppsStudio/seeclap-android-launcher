@@ -33,7 +33,7 @@
     <string name="resume">Fortsetzen</string>
     <string name="watch">Ansehen</string>
     <string name="from_start">Von Anfang an</string>
-    <string name="minutes_left">noch %d Min.</string>
+    <string name="time_left">noch %s</string>
     <string name="key_red">rot</string>
     <string name="key_green">grün</string>
     <string name="key_yellow">gelb</string>
@@ -88,6 +88,33 @@
     <string name="show_vpn">VPN anzeigen</string>
     <string name="show_vpn_desc">Ein VPN-Zeichen neben der Uhrzeit, wenn auf dem Fernseher ein VPN aktiv ist.</string>
     <string name="vpn_on">VPN aktiv</string>
+    <string name="live_title">Krypto &amp; Währungen</string>
+    <string name="live_desc">Hake an, was du verfolgst, und der Startbildschirm zeigt es oben links. Kostenlos, und ohne Auswahl erscheint nichts.</string>
+    <string name="live_coins">Kryptowährungen</string>
+    <string name="live_coins_desc">Der Preis und seine Entwicklung in 24 Stunden. Alle 5 Minuten aktualisiert.</string>
+    <string name="live_rates">Währungen</string>
+    <string name="live_rates_desc">Referenzkurse der Zentralbanken über 30 Tage. Sie ändern sich ein paar Mal am Tag: keine Echtzeit.</string>
+    <string name="live_currency">Währung der Preise</string>
+    <string name="live_currency_desc">Die Währung, in der Preise angezeigt werden.</string>
+    <string name="live_on_home">Auf dem Startbildschirm</string>
+    <string name="live_on_home_desc">Eine Kapsel links vom Menü. Drücke bei „Start“ auf Links, um alles zu sehen.</string>
+    <string name="live_alerts">Hinweise</string>
+    <string name="live_alerts_desc" formatted="false">Ein Hinweis oben rechts, wenn sich eine deiner Kryptowährungen an einem Tag um mehr als 5 % bewegt.</string>
+    <string name="live_alerts_home">Auf dem Startbildschirm</string>
+    <string name="live_alerts_always">Auch während eines Films</string>
+    <string name="live_overlay_text">Für Hinweise während eines Films schalte „Über anderen Apps einblenden“ für SeeClap Launcher ein. Nur diese Hinweise erscheinen, für ein paar Sekunden.</string>
+    <string name="live_sources">Woher die Daten kommen</string>
+    <string name="live_sources_desc">Von kostenlosen Diensten. Dein Fernseher fragt nur ab, was du angehakt hast.</string>
+    <string name="live_credit_coins">Kryptowährungen: Daten von CoinLore (coinlore.com)</string>
+    <string name="live_credit_rates">Währungen: Frankfurter (frankfurter.dev)</string>
+    <string name="live_choose">Auswählen</string>
+    <string name="live_empty">Wähle, was du verfolgen willst: Es erscheint dann hier.</string>
+    <string name="live_waiting">Die Daten kommen gleich. Wenn nichts erscheint, prüfe die Internetverbindung.</string>
+    <string name="live_updated">Kurse aktualisiert: %s</string>
+    <string name="live_silent">Im Moment keine Antwort. Ein neuer Versuch folgt automatisch.</string>
+    <string name="live_range">In 30 Tagen: von %1$s bis %2$s</string>
+    <string name="live_day">%s in 24 Stunden</string>
+    <string name="live_unfollow">Nicht mehr verfolgen</string>
     <string name="update_seeclap">Aktualisieren</string>
     <string name="update_on_store">Über %s aktualisieren</string>
     <string name="home_style">SeeClap-Anzeige</string>
@@ -211,6 +238,7 @@
     <string name="setup_home_ready">Die Home-Taste der Fernbedienung öffnet jetzt SeeClap Launcher.</string>
     <string name="setup_home_try">Probier es: Drücke Home.</string>
     <string name="setup_home_role">Android fragt dich, welchen Startbildschirm du nutzen willst: Wähle SeeClap Launcher.</string>
+    <string name="setup_role_steps">1.  Drücke „SeeClap Launcher wählen“.\n2.  Markiere SeeClap Launcher.\n3.  Bestätige mit der Taste neben „Abbrechen“.</string>
     <string name="setup_home_guard">Auf diesem Fernseher behält Google die Home-Taste. Eine Android-Einstellung gibt sie SeeClap Launcher zurück.</string>
     <string name="setup_home_steps">1.  Drücke „Bedienungshilfen öffnen“.\n2.  Wähle „SeeClap Launcher – Home-Taste“.\n3.  Schalte es ein: Du kommst von selbst hierher zurück.</string>
     <string name="setup_home_other_guard">„%s“ hält die Home-Taste schon: Schalte es auf derselben Seite zuerst aus.</string>
@@ -220,7 +248,7 @@
     <string name="setup_home_restricted">Bei eingeschränkter Einstellung öffne die Android-App-Info für SeeClap Launcher oder wähle Später.</string>
     <string name="open_overlay">Einstellung öffnen</string>
     <string name="setup_watch_steps">1.  Drücke „Einstellung öffnen“.\n2.  Wähle SeeClap Launcher und schalte es ein.\n3.  Komm mit Zurück hierher zurück.</string>
-    <string name="watch_text">Auf diesem Fernseher behält Google die Home-Taste. Damit du hierher zurückkommst, schalte „Über anderen Apps einblenden“ für SeeClap Launcher ein. Über deinen Apps wird nichts angezeigt: Es öffnet sich nur wieder, wenn du Home drückst.</string>
+    <string name="watch_text">Auf diesem Fernseher behält Google die Home-Taste. Damit du hierher zurückkommst, schalte „Über anderen Apps einblenden“ für SeeClap Launcher ein. Ohne deine Zustimmung wird über deinen Apps nichts angezeigt: Es öffnet sich nur wieder, wenn du Home drückst.</string>
     <string name="setup_remote_title">Eine Taste für SeeClap</string>
     <string name="setup_remote_text">Drücke die Taste der Fernbedienung, die SeeClap öffnen soll, zum Beispiel YouTube oder Netflix. Langes Drücken öffnet weiterhin die ursprüngliche App.</string>
     <string name="setup_remote_streamer">Fernbedienung des Google TV Streamer: Die Sterntaste lässt sich auch in den Einstellungen des Fernsehers belegen.</string>
@@ -229,4 +257,5 @@
     <string name="setup_clean_text">SeeClap Launcher kann Caches leeren und stoppen, was unnötig läuft. Nichts wird ohne deine Zustimmung entfernt.</string>
     <string name="setup_done_title">Fertig</string>
     <string name="setup_done_text">Drücke jederzeit Home, um hierher zurückzukommen.</string>
+    <string name="setup_done_no_home">Um hierher zurückzukommen, öffne SeeClap Launcher in deiner App-Liste. Die Home-Taste kannst du jederzeit unter Einstellungen › Home-Taste einschalten.</string>
 </resources>

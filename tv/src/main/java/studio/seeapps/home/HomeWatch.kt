@@ -22,11 +22,37 @@ object HomeWatch {
         return home != null && home != context.packageName && home != "android"
     }
 
+    data class Alerts(val coins: List<String>, val currency: String)
+
+    internal fun alerts(context: Context): Alerts? {
+        val prefs = Prefs.get(context)
+        if (!available || !allowed(context) || prefs.liveAlerts != Prefs.ALERTS_ALWAYS) return null
+        return Alerts(prefs.liveCoins, prefs.liveCurrency).takeIf { it.coins.isNotEmpty() }
+    }
+
+    private const val EXTRA_HOME = "home"
+    private const val EXTRA_COINS = "coins"
+    private const val EXTRA_CURRENCY = "currency"
+
+    internal fun read(context: Context, intent: Intent?): Pair<Boolean, Alerts?> {
+        if (intent?.hasExtra(EXTRA_HOME) != true) return wanted(context) to alerts(context)
+        val currency = intent.getStringExtra(EXTRA_CURRENCY)
+        return intent.getBooleanExtra(EXTRA_HOME, true) to currency?.let {
+            Alerts(intent.getStringArrayExtra(EXTRA_COINS).orEmpty().toList(), it)
+        }
+    }
+
     fun sync(context: Context) {
         if (!available) return
         val intent = Intent().setClassName(context, SERVICE)
         runCatching {
-            if (wanted(context)) {
+            val home = wanted(context)
+            val alerts = alerts(context)
+            intent.putExtra(EXTRA_HOME, home)
+            alerts?.let {
+                intent.putExtra(EXTRA_COINS, it.coins.toTypedArray()).putExtra(EXTRA_CURRENCY, it.currency)
+            }
+            if (home || alerts != null) {
                 if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent) else context.startService(intent)
             } else {
                 context.stopService(intent)

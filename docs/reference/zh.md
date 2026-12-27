@@ -6,7 +6,7 @@
 
 **Downloader by AFTVnews** · 在 Downloader 中输入的代码 **`6812755`**. [使用 Downloader 安装](https://seeclap.com/zh/android-launcher/tv/#downloader)
 
-1. [下载 SeeClap Launcher 1.0.5 安装包（APK）](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.5/seeclap-launcher-8.apk)。
+1. [下载 SeeClap Launcher 1.1.0 安装包（APK）](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.1.0/seeclap-launcher-9.apk)。
 2. 可以直接用电视浏览器下载，也可以在电脑上下载后复制到 U 盘，再用电视上的文件管理器打开。
 3. 如果 Android 阻止安装，请打开提示中的设置。Android 8 及更高版本需要为打开文件的那个应用开启**安装未知应用**权限。在 Android 7 上，请在安全设置中临时开启**未知来源**。
 4. 返回 APK 文件，确认**安装**，然后关闭刚才开启的权限。从电视的应用列表中打开 **SeeClap Launcher**。
@@ -23,6 +23,15 @@
 
 - 按左右方向键切换收藏应用，按 OK 打开。向上可进入节目区或播放控件，两者都没有时则进入顶部菜单。向下可进入应用网格。
 - 在其他应用的卡片上长按 OK 或按菜单键，可将应用加入收藏、调整收藏顺序或隐藏应用。如果 Android 请求读取电视节目列表的权限，允许后即可看到当前应用分享的节目卡片。
+- 在 SeeClap 上长按 OK 或按菜单键，可以更新应用（若由应用商店安装，则打开它在 Google Play 或 Amazon 的页面），并选择节目的显示方式：**轮播**（全屏）或**横排**（海报）。同样的选项也在**设置 › 外观**和**设置 › SeeClap**中。
+
+## 加密货币与外汇
+
+在你选择内容之前，什么都不会显示。在 **设置 › 加密货币与外汇** 中勾选要关注的加密货币和外汇。主屏幕左上角随后会出现一个胶囊，打开即可查看你关注的全部内容。
+
+**提醒我** 用来设置右上角的提示，例如某种加密货币一天内波动超过 5%。在轻量版中，开启“显示在其他应用的上层”后，**看电影时也提醒** 还会在其他应用上方显示这些提示。
+
+这些数据是免费的。外汇汇率每天更新几次。请不要据此决定买入或卖出。
 
 ## 释放存储空间
 
@@ -36,7 +45,7 @@
 
 ## 隐私和使用条款
 
-设置保存在电视上，Android 备份可能会包含这些设置。启动器在电视上读取节目列表，也可以通过 HTTPS 下载节目图片并缓存。APK 版还会连接 `downloads.seeapps.studio` 以进行安装和更新。启动器不展示广告，也不收集使用统计信息。
+设置保存在电视上，Android 备份可能会包含这些设置。启动器在电视上读取节目列表，也可以通过 HTTPS 下载节目图片并缓存。APK 版还会连接 `downloads.seeapps.studio` 以进行安装和更新。如果你关注加密货币或外汇，电视会直接向 CoinLore（`coinlore.com`）和 Frankfurter（`frankfurter.dev`）请求行情。在你勾选内容之前，不会发出任何请求。启动器不展示广告，也不收集使用统计信息。
 
 许可证允许个人出于非商业目的使用未经修改的软件。你可以分享官方项目链接。再次分发软件需要事先获得 See Apps Studio 的书面许可。SeeClap 始终位于首位。它的卡片不能移动或隐藏，也不能在启动器内移除或卸载 SeeClap。安装 SeeClap 后，在使用启动器期间请保留该应用。
 

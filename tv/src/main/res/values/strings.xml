@@ -34,7 +34,7 @@
     <string name="resume">Resume</string>
     <string name="watch">Watch</string>
     <string name="from_start">From the beginning</string>
-    <string name="minutes_left">%d min left</string>
+    <string name="time_left">%s left</string>
     <string name="key_red">red</string>
     <string name="key_green">green</string>
     <string name="key_yellow">yellow</string>
@@ -89,6 +89,33 @@
     <string name="show_vpn">Show VPN</string>
     <string name="show_vpn_desc">A VPN badge next to the time when a VPN is on for this TV.</string>
     <string name="vpn_on">VPN on</string>
+    <string name="live_title">Crypto &amp; currencies</string>
+    <string name="live_desc">Tick what you follow and the Home screen shows it at the top left. Free, and nothing appears until you tick something.</string>
+    <string name="live_coins">Cryptocurrencies</string>
+    <string name="live_coins_desc">The price and how it moved over 24 hours. Updated every 5 minutes.</string>
+    <string name="live_rates">Currencies</string>
+    <string name="live_rates_desc">Reference rates from central banks, over 30 days. They change a few times a day: this is not real time.</string>
+    <string name="live_currency">Price currency</string>
+    <string name="live_currency_desc">The currency used to show prices.</string>
+    <string name="live_on_home">Show on Home</string>
+    <string name="live_on_home_desc">A capsule to the left of the menu. From “Home”, press Left to see everything.</string>
+    <string name="live_alerts">Alerts</string>
+    <string name="live_alerts_desc" formatted="false">A notice at the top right when a cryptocurrency you follow moves by more than 5% in a day.</string>
+    <string name="live_alerts_home">On Home</string>
+    <string name="live_alerts_always">Even during a film</string>
+    <string name="live_overlay_text">To alert you during a film, turn on “Display over other apps” for SeeClap Launcher. Only these notices will appear, for a few seconds.</string>
+    <string name="live_sources">Where the data comes from</string>
+    <string name="live_sources_desc">From free services. Your TV only asks them for what you ticked.</string>
+    <string name="live_credit_coins">Cryptocurrencies: data provided by CoinLore (coinlore.com)</string>
+    <string name="live_credit_rates">Currencies: Frankfurter (frankfurter.dev)</string>
+    <string name="live_choose">Choose what to follow</string>
+    <string name="live_empty">Choose what you want to follow: it will show up here.</string>
+    <string name="live_waiting">The data is on its way. If nothing appears, check your Internet connection.</string>
+    <string name="live_updated">Prices updated: %s</string>
+    <string name="live_silent">No answer right now. Trying again automatically.</string>
+    <string name="live_range">Over 30 days: from %1$s to %2$s</string>
+    <string name="live_day">%s in 24 hours</string>
+    <string name="live_unfollow">Stop following</string>
     <string name="update_seeclap">Update</string>
     <string name="update_on_store">Update on %s</string>
     <string name="home_style">SeeClap display</string>
@@ -212,6 +239,7 @@
     <string name="setup_home_ready">The remote\'s Home button now opens SeeClap Launcher.</string>
     <string name="setup_home_try">Try it: press Home.</string>
     <string name="setup_home_role">Android will ask which Home screen to use: choose SeeClap Launcher.</string>
+    <string name="setup_role_steps">1.  Press “Choose SeeClap Launcher”.\n2.  Select SeeClap Launcher.\n3.  Confirm with the button next to “Cancel”.</string>
     <string name="setup_home_guard">On this TV, Google keeps the Home button. An Android setting lets SeeClap Launcher take it back.</string>
     <string name="setup_home_steps">1.  Press “Open Accessibility”.\n2.  Choose “SeeClap Launcher – Home button”.\n3.  Turn it on: you come back here on your own.</string>
     <string name="setup_home_other_guard">“%s” already holds the Home button: on the same page, turn it off first.</string>
@@ -221,7 +249,7 @@
     <string name="setup_home_restricted">If Android restricts this setting, check the app info for SeeClap Launcher or choose Later.</string>
     <string name="open_overlay">Open the setting</string>
     <string name="setup_watch_steps">1.  Press “Open the setting”.\n2.  Choose SeeClap Launcher and turn it on.\n3.  Come back here with Back.</string>
-    <string name="watch_text">On this TV, Google keeps the Home button. To come back here, turn on “Display over other apps” for SeeClap Launcher. Nothing is shown over your apps: it only reopens when you press Home.</string>
+    <string name="watch_text">On this TV, Google keeps the Home button. To come back here, turn on “Display over other apps” for SeeClap Launcher. Nothing is shown over your apps unless you ask for it: it only reopens when you press Home.</string>
     <string name="setup_remote_title">A button for SeeClap</string>
     <string name="setup_remote_text">Press the remote button that should open SeeClap, for example YouTube or Netflix. A long press will still open the original app.</string>
     <string name="setup_remote_streamer">Google TV Streamer remote: the star button can also be set in the TV\'s settings.</string>
@@ -230,4 +258,5 @@
     <string name="setup_clean_text">SeeClap Launcher can clear caches and stop what runs for nothing. Nothing is removed without your consent.</string>
     <string name="setup_done_title">You\'re all set</string>
     <string name="setup_done_text">Press Home at any time to come back here.</string>
+    <string name="setup_done_no_home">To come back here, open SeeClap Launcher from your list of apps. You can turn on the Home button at any time in Settings › Home button.</string>
 </resources>

@@ -68,7 +68,10 @@ object Installer {
 
     fun post(pkg: String, state: State) = Bg.main.post {
         states[pkg] = state
-        if (state is State.Done || state is State.Failed || state is State.UpToDate || state is State.Ready || state is State.Idle) busy.remove(pkg)
+        if (state is State.Done || state is State.Failed || state is State.UpToDate || state is State.Ready || state is State.Idle) {
+            busy.remove(pkg)
+            synchronized(questions) { questions.remove(pkg) }
+        }
         listeners.toList().forEach { it(pkg, state) }
     }
 
@@ -81,10 +84,7 @@ object Installer {
 
     fun installSeeClap(context: Context, fromSite: Boolean = false) {
         val app = context.applicationContext
-        if (synchronized(pendingFile) { pendingFile.containsKey(SeeClap.PKG) }) {
-            if (canInstall(app)) resumePending(app) else openUnknownSources(app)
-            return
-        }
+        if (resumeOrAskAgain(app, SeeClap.PKG)) return
         if (!fromSite && (SeeClap.hasPlayStore(app) || SeeClap.isFireTv(app)) && SeeClap.openStore(app)) {
             post(SeeClap.PKG, State.Confirming)
             return
@@ -93,7 +93,7 @@ object Installer {
             post(SeeClap.PKG, State.Failed(R.string.install_failed_store))
             return
         }
-        runFlow(app, SeeClap.PKG) {
+        runFlow(SeeClap.PKG) {
             val r = fetch(SeeClap.SITE_MANIFEST)
             checkUrl(r, "${SeeClap.SITE_ORIGIN}/seeclap/android/seeclap-${r.versionCode}.apk", SeeClap.PKG)
             val file = download(app, r)
@@ -106,14 +106,16 @@ object Installer {
         val app = context.applicationContext
         if (!BuildConfig.SITE || SeeClap.installerOf(app, SeeClap.PKG) == SeeClap.PLAY_STORE) return
         if (!SeeClap.isInstalled(app, SeeClap.PKG)) return
-        runFlow(app, SeeClap.PKG, quiet = auto) {
+        if (!auto && resumeOrAskAgain(app, SeeClap.PKG)) return
+        runFlow(SeeClap.PKG, quiet = auto) {
             val r = fetch(SeeClap.SITE_MANIFEST)
             if (r.versionCode <= SeeClap.versionCode(app)) { post(SeeClap.PKG, State.UpToDate); return@runFlow }
             checkUrl(r, "${SeeClap.SITE_ORIGIN}/seeclap/android/seeclap-${r.versionCode}.apk", SeeClap.PKG)
             val file = download(app, r)
             verifySeeClap(app, file, r)
             val silent = Build.VERSION.SDK_INT >= 31 && SeeClap.installerOf(app, SeeClap.PKG) == app.packageName
-            if (auto && !silent) post(SeeClap.PKG, State.Ready(r.versionName))
+
+            if (auto && !(silent && canInstall(app))) post(SeeClap.PKG, State.Ready(r.versionName))
             else install(app, file, r.packageName, silent)
         }
     }
@@ -121,7 +123,8 @@ object Installer {
     fun updateSelf(context: Context, install: Boolean) {
         val app = context.applicationContext
         if (!BuildConfig.SITE) return
-        runFlow(app, app.packageName, quiet = !install) {
+        if (install && resumeOrAskAgain(app, app.packageName)) return
+        runFlow(app.packageName, quiet = !install) {
             val r = fetch(BuildConfig.SELF_UPDATE_DIR + "latest.json")
             if (r.packageName != app.packageName || r.versionCode <= BuildConfig.VERSION_CODE) { post(app.packageName, State.UpToDate); return@runFlow }
             checkUrl(r, "${BuildConfig.SELF_UPDATE_DIR}seeclap-launcher-${r.versionCode}.apk", app.packageName)
@@ -137,10 +140,10 @@ object Installer {
         }
     }
 
-    private fun runFlow(app: Context, pkg: String, quiet: Boolean = false, block: () -> Unit) {
+    private fun runFlow(pkg: String, quiet: Boolean = false, block: () -> Unit) {
         if (!busy.add(pkg)) return
         if (!quiet) post(pkg, State.Checking)
-        Bg.run {
+        Bg.slow {
             try {
                 block()
             } catch (r: Refused) {
@@ -289,13 +292,44 @@ object Installer {
 
     private val pendingFile = HashMap<String, File>()
 
+    private fun resumeOrAskAgain(app: Context, pkg: String): Boolean {
+        if (showQuestionAgain(app, pkg)) return true
+        val file = synchronized(pendingFile) { pendingFile[pkg] } ?: return false
+        if (!file.isFile) {
+            synchronized(pendingFile) { pendingFile.remove(pkg) }
+            busy.remove(pkg)
+            return false
+        }
+        if (canInstall(app)) resumePending(app) else openUnknownSources(app)
+        return true
+    }
+
+    private class Question(val session: Int, val window: Intent)
+    private val questions = HashMap<String, Question>()
+
+    fun ask(context: Context, pkg: String, session: Int, window: Intent) {
+        window.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        synchronized(questions) { questions[pkg] = Question(session, window) }
+        runCatching { context.startActivity(window) }
+        post(pkg, State.Confirming)
+    }
+
+    private fun showQuestionAgain(app: Context, pkg: String): Boolean {
+        val question = synchronized(questions) { questions[pkg] } ?: return false
+        val waiting = runCatching { app.packageManager.packageInstaller.getSessionInfo(question.session) }.getOrNull() != null
+        if (waiting && runCatching { app.startActivity(question.window) }.isSuccess) return true
+        synchronized(questions) { questions.remove(pkg) }
+        busy.remove(pkg)
+        return false
+    }
+
     fun resumePending(context: Context) {
         val app = context.applicationContext
         val entries = synchronized(pendingFile) { pendingFile.toMap() }
         for ((pkg, file) in entries) {
             if (canInstall(app)) {
                 synchronized(pendingFile) { pendingFile.remove(pkg) }
-                Bg.run { runCatching { install(app, file, pkg, silent = false) }.onFailure { post(pkg, State.Failed(R.string.install_failed_network)) } }
+                Bg.slow { runCatching { install(app, file, pkg, silent = false) }.onFailure { post(pkg, State.Failed(R.string.install_failed_network)) } }
             }
         }
     }
@@ -347,8 +381,8 @@ class InstallReceiver : BroadcastReceiver() {
                 @Suppress("DEPRECATION")
                 val confirm = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
                 else intent.getParcelableExtra(Intent.EXTRA_INTENT)
-                if (confirm != null) runCatching { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                Installer.post(pkg, Installer.State.Confirming)
+                if (confirm != null) Installer.ask(context.applicationContext, pkg, intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1), confirm)
+                else Installer.post(pkg, Installer.State.Confirming)
             }
             PackageInstaller.STATUS_SUCCESS -> {
                 File(context.cacheDir, "updates").listFiles()?.filter { it.name.startsWith("$pkg-") }?.forEach { it.delete() }

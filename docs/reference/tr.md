@@ -6,7 +6,7 @@ Android TV 7 veya daha yeni bir sürüm kullanan televizyon ya da TV kutusunda S
 
 **Downloader by AFTVnews** · Downloader’a girilecek kod **`6812755`**. [Downloader ile yükle](https://seeclap.com/tr/android-launcher/tv/#downloader)
 
-1. [SeeClap Launcher 1.0.5 APK dosyasını indir](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.5/seeclap-launcher-8.apk).
+1. [SeeClap Launcher 1.1.0 APK dosyasını indir](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.1.0/seeclap-launcher-9.apk).
 2. Dosyayı TV’ye indirdiysen aç. Bilgisayara indirdiysen bir USB belleğe kopyala, belleği TV’ye tak ve dosyayı bir dosya yöneticisiyle aç.
 3. Android yüklemeyi engellerse sunduğu ayarları aç. Android 8 ve sonraki sürümlerde dosyayı açan uygulamaya **bilinmeyen uygulamaları yükleme** izni ver. Android 7’de güvenlik ayarlarından **Bilinmeyen kaynaklar** seçeneğini geçici olarak aç.
 4. Dosyaya dön, **Yükle** seçeneğini onayla ve ardından aynı izni kapat. TV’nin uygulama listesinden **SeeClap Launcher**’ı aç.
@@ -23,6 +23,15 @@ Android TV 7 veya daha yeni bir sürüm kullanan televizyon ya da TV kutusunda S
 
 - Favoriler arasında Sol ve Sağ ile gezin, seçtiğin uygulamayı OK ile aç. Yukarı tuşu varsa programlara veya oynatma düğmelerine, yoksa üst menüye götürür. Aşağı tuşu uygulama ızgarasına götürür.
 - Başka bir uygulamanın üzerinde OK tuşunu basılı tut veya Menü’ye bas. Uygulamayı favorilere ekleyebilir, favoriler arasındaki yerini değiştirebilir veya gizleyebilirsin. Android, TV programlarını okuma izni isterse seçilen uygulamanın paylaştığı program kartlarını görmek için izin ver.
+- SeeClap’in üzerinde OK tuşunu basılı tut veya Menü’ye bas. Uygulamayı güncelleyebilir (mağaza yüklediyse Google Play veya Amazon sayfasını açabilir) ve programlarının görünümünü seçebilirsin: tam ekran **Karusel** ya da afişlerle **Sıra**. Aynı seçim **Ayarlar › Görünüm** ve **Ayarlar › SeeClap** bölümlerinde de var.
+
+## Kripto ve döviz
+
+Bir şey seçmediğin sürece hiçbir şey görünmez. **Ayarlar › Kripto ve döviz** bölümünde takip edeceğin kripto paraları ve dövizleri işaretle. Ana ekranın sol üstünde bir kapsül belirir. Takip ettiğin her şeyi görmek için onu aç.
+
+**Bana haber ver**, sağ üstteki bildirimleri ayarlar. Örneğin bir günde yüzde 5’ten fazla değişen bir kripto para. Hafif sürümde **Film izlerken bile** seçeneği, “Diğer uygulamaların üzerinde göster” açıkken bunları diğer uygulamaların üzerinde de gösterir.
+
+Bu veriler ücretsizdir. Döviz kurları günde birkaç kez değişir. Alım veya satım kararını bunlara göre verme.
 
 ## Depolama alanı aç
 
@@ -36,7 +45,7 @@ Başka bir uygulama varsayılan ana ekransa **Asıl ana ekranı aç** seçeneği
 
 ## Gizlilik ve kullanım koşulları
 
-Ayarların TV’de saklanır ve Android bunları yedeklemeye dahil edebilir. Başlatıcı program listesini TV’den okur. Görselleri HTTPS üzerinden indirip önbelleğe alabilir. APK sürümü yükleme ve güncellemeler için `downloads.seeapps.studio` adresine de bağlanır. Başlatıcı reklam göstermez ve kullanım istatistikleri toplamaz.
+Ayarların TV’de saklanır ve Android bunları yedeklemeye dahil edebilir. Başlatıcı program listesini TV’den okur. Görselleri HTTPS üzerinden indirip önbelleğe alabilir. APK sürümü yükleme ve güncellemeler için `downloads.seeapps.studio` adresine de bağlanır. Kripto para veya döviz takip edersen TV, fiyatları doğrudan CoinLore (`coinlore.com`) ve Frankfurter (`frankfurter.dev`) hizmetlerinden ister. Bir şey işaretlemediğin sürece hiçbir şey istenmez. Başlatıcı reklam göstermez ve kullanım istatistikleri toplamaz.
 
 Lisans, değiştirilmemiş yazılımın kişisel ve ticari olmayan amaçlarla kullanımına izin verir. Resmî proje bağlantısını paylaşabilirsin. Yazılımı yeniden dağıtmak için önceden See Apps Studio’dan yazılı izin alman gerekir. SeeClap daima ilk sırada kalır. Kutucuğu taşınamaz veya gizlenemez. Başlatıcı üzerinden SeeClap favorilerden çıkarılamaz veya cihazdan kaldırılamaz. SeeClap’i yükledikten sonra, başlatıcıyı kullandığın sürece uygulamayı cihazında yüklü tut.
 

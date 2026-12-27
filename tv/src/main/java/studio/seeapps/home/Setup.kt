@@ -1,5 +1,7 @@
 package studio.seeapps.home
 
+import android.graphics.Rect
+import android.graphics.text.LineBreaker
 import android.os.Build
 import android.view.Gravity
 import android.view.View
@@ -28,6 +30,8 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
     private val subtitle = act.themeLabel(28, Ui.medium, 0.72f, lines = 5).apply {
         gravity = Gravity.CENTER
         setLineSpacing(Ui.pxf(8), 1f)
+
+        breakStrategy = LineBreaker.BREAK_STRATEGY_BALANCED
     }
     private val status = act.themeLabel(40, Ui.semibold, spacing = -0.01f, lines = 2).apply { gravity = Gravity.CENTER }
 
@@ -35,15 +39,23 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
     private val note = act.label(26, Ui.semibold, noteColor, 0f, 2).apply { gravity = Gravity.CENTER }
 
     private var openedGuardPage = false
-    private val content = FrameLayout(act).apply { clipChildren = true }
+    private val content = FrameLayout(act)
     private val buttons = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; clipChildren = false }
     private val buttonViews = ArrayList<Pill>()
     private var themePicker: ThemePicker? = null
 
+    private val cells = Grid(6)
+    private val cols = cells.n
+    private val rowH = cells.th + 34
     private val grid = FrameLayout(act).apply { clipChildren = false }
+    private val gridWindow = GridWindow()
     private val gridTiles = ArrayList<TileView>()
+
+    private var order = emptyList<String>()
+    private var lastTile = 0
     private val chosen = ArrayList<String>()
-    private val cols get() = Grid(prefs.favCount).n
+
+    private var favoritesReady = false
     private var gridScroll = 0
 
     init {
@@ -57,15 +69,15 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
         addView(steps, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.px(560) })
         place(note, 160, 800, 1600, -2)
         place(content, 0, 540, 1920, 330)
-        content.addView(grid, LayoutParams(-1, -2))
+        place(gridWindow, 0, 490, 1920, 415)
         place(buttons, 0, 910, 1920, 90)
     }
 
     fun start() {
         act.back.animateTo(blur = 1f, dim = 0.45f, bottom = 0f, left = 0f)
-        chosen.clear()
-        chosen += prefs.favorites.ifEmpty { Apps.favorites(act).drop(1) }
-        show(Step.WELCOME)
+        readyFavorites()
+
+        show(flow.firstOrNull { !prefs.setupDone && it.name == prefs.setupStep } ?: Step.WELCOME)
     }
 
     private fun s(id: Int) = act.getString(id)
@@ -73,11 +85,12 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
     private fun show(next: Step) {
         if (step == Step.REMOTE && next != Step.REMOTE) HomeGuardService.learner = null
         step = next
+        if (!prefs.setupDone) prefs.setupStep = next.name
         val total = flow.size - 2
         val index = flow.indexOf(next)
         counter.text = if (next == Step.WELCOME || next == Step.DONE) "" else act.getString(R.string.step_of, index, total)
         clearTexts()
-        grid.visibility = View.GONE
+        gridWindow.visibility = View.GONE
         themePicker?.visibility = if (next == Step.THEME) View.VISIBLE else View.GONE
         when (next) {
             Step.WELCOME -> page("home", R.string.setup_welcome_title, s(R.string.setup_welcome_text),
@@ -89,7 +102,8 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
             Step.REMOTE -> remoteStep()
             Step.CLEAN -> page("clean", R.string.setup_clean_title, s(R.string.setup_clean_text),
                 listOf(s(R.string.clean_now) to { DeepClean(act).start() }, s(R.string.next) to { show(Step.DONE) }))
-            Step.DONE -> page("check", R.string.setup_done_title, s(R.string.setup_done_text),
+            Step.DONE -> page("check", R.string.setup_done_title,
+                s(if (HomeButton.ready(act)) R.string.setup_done_text else R.string.setup_done_no_home),
                 listOf(s(R.string.go_home) to { act.endSetup() }))
         }
         alpha = 0.6f
@@ -177,43 +191,63 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
     }
 
     fun onAppsChanged() {
+        readyFavorites()
         if (step == Step.SEECLAP && SeeClap.installedPackage(act) != null) seeclapStep()
-        if (step == Step.FAVORITES) favoritesStep()
+        if (step == Step.FAVORITES) favoritesStep(stay = gridTiles.size > 1)
     }
 
-    private fun favoritesStep() {
+    private fun readyFavorites() {
+        if (Apps.all.isEmpty()) return
+        if (favoritesReady) {
+            chosen.retainAll(Apps.installed())
+            return
+        }
+        favoritesReady = true
+        chosen += Apps.favorites(act).drop(1)
+
+        if (flow.indexOf(step) > flow.indexOf(Step.FAVORITES)) saveFavorites()
+    }
+
+    private fun saveFavorites() {
+        if (!favoritesReady) return
+        prefs.favorites = Apps.favoriteList(act).replacedBy(chosen)
+        act.rebuildAll()
+    }
+
+    private fun favoritesStep(stay: Boolean = false) {
         setIcon("favorites")
         title.text = s(R.string.setup_favorites_title)
         subtitle.text = act.getString(R.string.setup_favorites_text, prefs.favCount - 1)
+        val choosing = stay && gridTiles.any { it.isFocused }
+        val here = if (stay) gridTiles.getOrNull(lastTile)?.pkg else null
+        val all = Apps.all.map { it.pkg }.filterNot(SeeClap::isSeeClap)
+        val front = if (stay) order else chosen.toList()
+        order = front.filter { it in all } + all.filterNot { it in front }
         grid.removeAllViews()
         gridTiles.clear()
-        gridScroll = 0
-        grid.translationY = 0f
-        val list = listOf(SeeClap.tilePackage(act)) + Apps.all.filter { !SeeClap.isSeeClap(it.pkg) }.map { it.pkg }
-        val g = Grid(prefs.favCount)
-        val w = g.tw
-        val h = g.th
-        val gap = g.gap
-        val left = g.x0
+        val list = listOf(SeeClap.tilePackage(act)) + order
         list.forEachIndexed { i, pkg ->
-            val t = TileView(act, w, h).apply {
-                this.pkg = pkg
-                Banners.get(act, pkg, Ui.px(w * 1.12f), Ui.px(h * 1.12f)) { if (this.pkg == pkg) bitmap = it }
+            val t = TileView(act, cells.tw, cells.th).apply {
+                showBanner(pkg, cells.lift)
                 setOnClickListener { toggle(pkg) }
-                setOnFocusChangeListener { _, has -> if (has) reveal(i / cols) }
+                setOnFocusChangeListener { _, has -> if (has) { lastTile = i; reveal(i / cols) } }
             }
-            grid.place(t, left + (i % cols) * (w + gap), 14 + (i / cols) * (h + 34), w, h)
+            grid.place(t, cells.x0 + (i % cols) * cells.step, 14 + (i / cols) * rowH, cells.tw, cells.th)
             gridTiles += t
         }
-        grid.layoutParams = (grid.layoutParams as LayoutParams).apply { height = Ui.px(14 + ((list.size + cols - 1) / cols) * (h + 34) + 40) }
-        grid.visibility = View.VISIBLE
+        grid.layoutParams = (grid.layoutParams as LayoutParams).apply { height = Ui.px(14 + ((list.size + cols - 1) / cols) * rowH + 40) }
+        gridWindow.visibility = View.VISIBLE
         badges()
         setButtons(listOf(s(R.string.next) to {
-            prefs.favorites = chosen.toList()
-            act.rebuildAll()
+            saveFavorites()
             show(Step.HOME)
         }))
-        gridTiles.getOrNull(1)?.requestFocus() ?: buttonViews.firstOrNull()?.requestFocus()
+
+        val same = gridTiles.indexOfFirst { it.pkg == here }
+        lastTile = min(if (same >= 0) same else if (stay) lastTile else cols + 2, gridTiles.lastIndex)
+        reveal(if (stay) lastTile / cols else 0, slide = false)
+
+        if (choosing) gridTiles[lastTile].requestFocus() else if (!stay && chosen.isEmpty()) gridTiles.getOrNull(1)?.requestFocus()
     }
 
     private fun toggle(pkg: String) {
@@ -235,14 +269,33 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
         }
     }
 
-    private fun reveal(row: Int) {
-        val rowH = Grid(prefs.favCount).th + 34
-        val visibleRows = 1
-        val target = max(0, row - visibleRows) * rowH
-        if (target != gridScroll) {
-            gridScroll = target
-            grid.animate().translationY(-Ui.pxf(target)).setInterpolator(Ui.ease).setDuration(Ui.ms(260)).start()
+    private fun reveal(row: Int, slide: Boolean = true) {
+        val target = max(0, row - 1) * rowH
+        if (slide && target == gridScroll) return
+        gridScroll = target
+        grid.animate().cancel()
+        if (!slide) { grid.translationY = -Ui.pxf(target); gridWindow.invalidate(); return }
+        grid.animate().translationY(-Ui.pxf(target)).setInterpolator(Ui.ease).setDuration(Ui.ms(260))
+            .setUpdateListener { gridWindow.invalidate() }.start()
+    }
+
+    private inner class GridWindow : FrameLayout(act) {
+        init {
+            clipChildren = false
+            setWillNotDraw(false)
+            isVerticalFadingEdgeEnabled = true
+            setFadingEdgeLength(Ui.px(60))
+            addView(grid, LayoutParams(-1, -2))
         }
+
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) { clipBounds = Rect(0, 0, w, h) }
+
+        override fun getTopFadingEdgeStrength(): Float {
+            val part = (-grid.translationY / Ui.pxf(rowH)) % 1f
+            return min(1f, 4f * min(part, 1f - part))
+        }
+
+        override fun getBottomFadingEdgeStrength() = if (grid.height > height) 1f else 0f
     }
 
     private fun homeStep() {
@@ -253,12 +306,19 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
             HomeButton.isDefault(act) || HomeButton.guardEnabled(act) -> {
                 subtitle.text = s(R.string.setup_home_ready)
                 status.text = s(R.string.setup_home_try)
+                HomeGuardService.tryingHome = true
                 setButtons(listOf(s(R.string.next) to { show(after(Step.HOME)) }))
             }
             HomeButton.canAskRole(act) -> {
                 subtitle.text = s(R.string.setup_home_role)
+                steps.text = s(R.string.setup_role_steps)
+
+                if (openedGuardPage) note.text = s(R.string.setup_home_not_yet)
                 setButtons(listOf(
-                    s(R.string.choose_home) to { if (!HomeButton.askRole(act, 42)) HomeButton.openHomeSettings(act) },
+                    s(R.string.choose_home) to {
+                        openedGuardPage = true
+                        if (!HomeButton.choose(act, 42)) act.toast(s(R.string.cannot_open))
+                    },
                     s(R.string.later) to { show(after(Step.HOME)) },
                 ))
             }
@@ -338,7 +398,7 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
         if (b >= 0) return when (dir) {
             View.FOCUS_LEFT -> buttonViews.getOrNull(b - 1) ?: focused
             View.FOCUS_RIGHT -> buttonViews.getOrNull(b + 1) ?: focused
-            View.FOCUS_UP -> if (grid.visibility == View.VISIBLE) gridTiles.getOrNull(min(gridTiles.size - 1, (gridScroll / (Grid(prefs.favCount).th + 34)) * cols + 2)) ?: focused else focused
+            View.FOCUS_UP -> if (gridWindow.visibility == View.VISIBLE) gridTiles.getOrNull(lastTile) ?: focused else focused
             else -> focused
         }
         val g = gridTiles.indexOf(focused)
@@ -348,7 +408,8 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
                 View.FOCUS_LEFT -> if (col > 0) gridTiles[g - 1] else focused
                 View.FOCUS_RIGHT -> if (col < cols - 1 && g + 1 < gridTiles.size) gridTiles[g + 1] else focused
                 View.FOCUS_UP -> gridTiles.getOrNull(g - cols) ?: focused
-                View.FOCUS_DOWN -> gridTiles.getOrNull(g + cols) ?: buttonViews.firstOrNull() ?: focused
+                View.FOCUS_DOWN -> gridTiles.getOrNull(g + cols)
+                    ?: (if (g / cols < (gridTiles.size - 1) / cols) gridTiles.last() else buttonViews.firstOrNull()) ?: focused
                 else -> null
             }
         }
@@ -356,8 +417,8 @@ class Setup(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
     }
 
     fun back() {
-        val prev = flow.getOrNull(flow.indexOf(step) - 1) ?: return
-        show(prev)
+        val prev = flow.getOrNull(flow.indexOf(step) - 1)
+        if (prev != null) show(prev) else if (prefs.setupDone) act.endSetup(HomeActivity.SETTINGS)
     }
 
     fun onResumeSetup() {

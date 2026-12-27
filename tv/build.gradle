@@ -18,8 +18,8 @@ android {
         minSdk 24
         targetSdk 36
         // 3 et 4 : 1.0.1 (léger) ; 5 : 1.0.2 (complet). Chaque nouvel APK doit passer au-dessus.
-        versionCode 8
-        versionName '1.0.5'
+        versionCode 9
+        versionName '1.1.0'
         // Où l'accueil cherche ses propres mises à jour quand il ne vient pas de Google Play (latest.json et l'APK).
         buildConfigField 'String', 'SELF_UPDATE_DIR', '"https://downloads.seeapps.studio/seeclap-launcher/android/"'
     }
@@ -105,4 +105,6 @@ kotlin {
 dependencies {
     // Aucune bibliothèque : tout est Android pur, pour un APK léger et un démarrage rapide sur les petites box.
     testImplementation 'junit:junit:4.13.2'
+    // Le même org.json que celui d'Android, pour lire les réponses dans les essais. Pas dans l'APK.
+    testImplementation 'org.json:json:20180813'
 }

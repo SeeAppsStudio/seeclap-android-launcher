@@ -32,6 +32,10 @@ class Prefs private constructor(context: Context) {
     companion object {
         const val STYLE_CAROUSEL = "carousel"
         const val STYLE_ROW = "row"
+        const val ALERTS_OFF = "off"
+        const val ALERTS_HOME = "home"
+
+        const val ALERTS_ALWAYS = "always"
         @Volatile private var instance: Prefs? = null
         fun get(context: Context): Prefs = instance ?: synchronized(this) {
             instance ?: Prefs(context.applicationContext).also { instance = it }
@@ -44,6 +48,10 @@ class Prefs private constructor(context: Context) {
     var setupDone: Boolean
         get() = p.getBoolean("setup_done", false)
         set(v) = p.edit().putBoolean("setup_done", v).apply()
+
+    var setupStep: String
+        get() = p.getString("setup_step", "") ?: ""
+        set(v) = p.edit().putString("setup_step", v).apply()
 
     var tvListingsAsked: Boolean
         get() = p.getBoolean("tv_listings_asked", false)
@@ -107,6 +115,28 @@ class Prefs private constructor(context: Context) {
         get() = if (p.getString("home_style", STYLE_CAROUSEL) == STYLE_ROW) STYLE_ROW else STYLE_CAROUSEL
         set(v) = p.edit().putString("home_style", if (v == STYLE_ROW) STYLE_ROW else STYLE_CAROUSEL).apply()
 
+    var liveCoins: List<String>
+        get() = list("live_coins")
+        set(v) = putList("live_coins", v)
+
+    var liveRates: List<String>
+        get() = list("live_rates") - liveCurrency
+        set(v) = putList("live_rates", v)
+
+    var liveCurrency: String
+        get() = p.getString("live_currency", null) ?: Live.homeCurrency()
+        set(v) = p.edit().putString("live_currency", v).apply()
+
+    var liveOnHome: Boolean
+        get() = p.getBoolean("live_on_home", true)
+        set(v) = p.edit().putBoolean("live_on_home", v).apply()
+
+    var liveAlerts: String
+        get() = p.getString("live_alerts", ALERTS_HOME) ?: ALERTS_HOME
+        set(v) = p.edit().putString("live_alerts", v).apply()
+
+    val liveCount: Int get() = liveCoins.size + liveRates.size
+
     var lastUpdateCheck: Long
         get() = p.getLong("last_update_check", 0)
         set(v) = p.edit().putLong("last_update_check", v).apply()
@@ -163,16 +193,40 @@ object Apps {
 
     fun favorites(context: Context): List<String> {
         val prefs = Prefs.get(context)
-        val installed = all.map { it.pkg }.toSet()
-        val chosen = prefs.favorites.filter { it in installed && !SeeClap.isSeeClap(it) }
-        val picked = if (chosen.isEmpty() && !prefs.setupDone) defaultFavorites(installed) else chosen
+        val chosen = favoriteList(context).shown
+        val picked = if (chosen.isEmpty() && !prefs.setupDone) defaultFavorites(installed()) else chosen
         return listOf(SeeClap.tilePackage(context)) + picked.take(prefs.favCount - 1)
     }
+
+    internal fun favoriteList(context: Context): FavoriteList {
+        val prefs = Prefs.get(context)
+        return FavoriteList(prefs.favorites.filterNot(SeeClap::isSeeClap), installed(), prefs.favCount - 1)
+    }
+
+    fun installed(): Set<String> = all.mapTo(HashSet()) { it.pkg }
 
     private fun defaultFavorites(installed: Set<String>): List<String> = listOf(
         "com.google.android.youtube.tv", "com.netflix.ninja", "com.disney.disneyplus", "com.amazon.amazonvideo.livingroom",
         "com.canal.android.canal", "com.google.android.videos", "com.spotify.tv.android",
     ).filter { it in installed }
+}
+
+internal class FavoriteList(private val saved: List<String>, private val installed: Set<String>, private val places: Int) {
+    val shown: List<String> = saved.filter { it in installed }.take(places)
+    private val missing get() = saved.filter { it !in installed }
+
+    fun moved(pkg: String, by: Int): List<String> {
+        val from = shown.indexOf(pkg)
+        val to = from + by
+        if (from < 0 || to !in shown.indices) return saved
+        return shown.toMutableList().apply { add(to, removeAt(from)) } + (saved - shown.toSet())
+    }
+
+    fun without(pkg: String): List<String> = if (pkg in shown) shown - pkg + missing else saved - pkg
+
+    fun with(pkg: String): List<String>? = if (shown.size >= places) null else shown + pkg + (saved - shown.toSet() - pkg)
+
+    fun replacedBy(chosen: List<String>): List<String> = if (chosen == shown) saved else chosen + (missing - chosen.toSet())
 }
 
 object SeeClap {

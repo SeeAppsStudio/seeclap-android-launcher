@@ -20,7 +20,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextClock
 import android.widget.TextView
-import android.widget.Toast
 
 class RootLayout(context: Context) : FrameLayout(context) {
     var router: ((View, Int) -> View?)? = null
@@ -48,6 +47,7 @@ class TopBar(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
     val tabs = ArrayList<Pill>()
     private val pill = GlassView(act, 36f, role = GlassView.Role.TABS)
     private val status = GlassView(act, 28f, role = GlassView.Role.TABS)
+    internal val live = LiveCapsule(act)
     private val clock = TextClock(act)
     private val vpn = VpnBadge(act).apply { contentDescription = act.getString(R.string.vpn_on) }
 
@@ -100,12 +100,35 @@ class TopBar(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
         status.addView(statusRow, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
         addView(status, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.px(56), Gravity.END).apply {
             topMargin = Ui.px(52)
-            rightMargin = Ui.px(54)
+            rightMargin = Ui.px(50)
         })
         applyStatus()
+
+        live.setOnFocusChangeListener { _, has ->
+            if (!has) return@setOnFocusChangeListener
+            pending?.let { removeCallbacks(it) }
+            pending = Runnable { if (live.isFocused) act.showPage(HomeActivity.LIVE) }.also { postDelayed(it, 140) }
+        }
+        live.setOnClickListener { act.showPage(HomeActivity.LIVE); act.focusEntry() }
+        addView(live, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START).apply {
+            topMargin = Ui.px(52)
+            leftMargin = Ui.px(50)
+        })
     }
 
-    override fun applyColors() { clock.setTextColor(Ui.ink(0.95f)) }
+    fun giveWay(notice: Boolean) = status.glide(alpha = if (notice) 0f else 1f, duration = 240)
+
+    private var tone = 0f
+
+    fun tone(f: Float) {
+        tone = f
+        tabs.forEach { it.tone = f }
+        vpn.tone = f
+        live.tone = f
+        applyColors()
+    }
+
+    override fun applyColors() { clock.setTextColor(mix(Ui.ink(0.95f), Ui.white(0.95f), tone)) }
 
     fun applyStatus() {
         val prefs = Prefs.get(act)
@@ -156,19 +179,23 @@ class TopBar(private val act: HomeActivity) : FrameLayout(act), ThemeAware {
         applyStatus()
     }
 
-    fun select(i: Int) = tabs.forEachIndexed { k, t -> t.selectedTab = k == i }
+    fun select(i: Int) {
+        tabs.forEachIndexed { k, t -> t.selectedTab = k == i }
+        live.selectedTab = i == HomeActivity.LIVE
+    }
 
-    fun tab(i: Int): View = tabs[i]
+    fun tab(i: Int): View = tabs.getOrNull(i) ?: live.takeIf { it.isShown } ?: tabs[0]
 
-    fun owns(v: View) = v in tabs
+    fun owns(v: View) = v in tabs || v === live
 
     fun route(focused: View, dir: Int): View? {
+
         val i = tabs.indexOf(focused)
         return when (dir) {
-            View.FOCUS_LEFT -> tabs.getOrNull(i - 1) ?: focused
+            View.FOCUS_LEFT -> tabs.getOrNull(i - 1) ?: live.takeIf { it.isShown } ?: focused
             View.FOCUS_RIGHT -> tabs.getOrNull(i + 1) ?: focused
             View.FOCUS_UP -> focused
-            View.FOCUS_DOWN -> { pending?.let { removeCallbacks(it) }; act.showPage(i); act.page.entry() ?: focused }
+            View.FOCUS_DOWN -> { pending?.let { removeCallbacks(it) }; act.showPage(if (i < 0) HomeActivity.LIVE else i); act.page.entry() ?: focused }
             else -> null
         }
     }
@@ -246,7 +273,7 @@ class Sheet(private val act: HomeActivity, title: String, text: String? = null, 
         r.valueView.text = value
         r.setOnClickListener { onClick(r) }
         r.setOnFocusChangeListener { v, has -> if (has) reveal(v) }
-        list.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(82)).apply { if (rows.isNotEmpty()) topMargin = Ui.px(8) })
+        list.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(RowView.HEIGHT)).apply { if (rows.isNotEmpty()) topMargin = Ui.px(RowView.GAP) })
         rows += r
         return r
     }
@@ -269,7 +296,7 @@ class Sheet(private val act: HomeActivity, title: String, text: String? = null, 
 
     fun show() {
         val lp = viewport.layoutParams
-        val content = rows.size * Ui.px(90) - Ui.px(8)
+        val content = rows.size * Ui.px(RowView.PITCH) - Ui.px(RowView.GAP)
         lp.height = if (content > maxListHeight) maxListHeight + 2 * Ui.px(ROOM_Y) else ViewGroup.LayoutParams.WRAP_CONTENT
         viewport.layoutParams = lp
         act.openSheet(this)
@@ -297,6 +324,9 @@ class Sheet(private val act: HomeActivity, title: String, text: String? = null, 
 class HomeActivity : Activity(), BackdropHost {
     companion object {
         private const val TV_LISTINGS_REQUEST = 41
+        const val SETTINGS = 2
+
+        const val LIVE = 3
 
         @Volatile var shown: java.lang.ref.WeakReference<HomeActivity>? = null
     }
@@ -314,7 +344,8 @@ class HomeActivity : Activity(), BackdropHost {
         private set
     lateinit var settings: SettingsPage
         private set
-    private val pages: List<Page> get() = listOf(home, apps, settings)
+    private lateinit var live: LivePage
+    private val pages: List<Page> get() = listOf(home, apps, settings, live)
     var current = 0
         private set
     val page: Page get() = pages[current]
@@ -332,6 +363,8 @@ class HomeActivity : Activity(), BackdropHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        shown?.get()?.finish()
         shown = java.lang.ref.WeakReference(this)
         Ui.init(this)
         window.setBackgroundDrawable(ColorDrawable(Ui.surface))
@@ -342,15 +375,17 @@ class HomeActivity : Activity(), BackdropHost {
         home = HomePage(this)
         apps = AppsPage(this)
         settings = SettingsPage(this)
+        live = LivePage(this)
         for (p in pages) root.addView(p.view, FrameLayout.LayoutParams(-1, -1))
-        apps.view.visibility = View.GONE
-        settings.view.visibility = View.GONE
+        for (p in pages) if (p !== home) p.view.visibility = View.GONE
 
         keeper = View(this).apply { isFocusable = true }
         root.addView(keeper, FrameLayout.LayoutParams(1, 1))
         top = TopBar(this)
         root.addView(top, FrameLayout.LayoutParams(-1, -1))
         top.select(0)
+        backdrop.onTone = { top.tone(it); home.tone(it) }
+        backdrop.refresh()
         root.router = ::route
         setContentView(root)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -366,11 +401,18 @@ class HomeActivity : Activity(), BackdropHost {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(packageWatcher, filter, Context.RECEIVER_EXPORTED)
         else registerReceiver(packageWatcher, filter)
         Installer.listen(installWatcher)
+        Live.listen(liveWatcher)
+        Live.onPrices = ::announcePrices
         reloadApps()
     }
 
     override fun onDestroy() {
-        if (shown?.get() === this) shown = null
+        Live.unlisten(liveWatcher)
+
+        if (shown?.get() === this) {
+            shown = null
+            Live.onPrices = null
+        }
         runCatching { unregisterReceiver(packageWatcher) }
         Installer.unlisten(installWatcher)
         super.onDestroy()
@@ -381,6 +423,33 @@ class HomeActivity : Activity(), BackdropHost {
         if (state is Installer.State.Failed && setup == null && sheet == null) toast(getString(state.reason))
         settings.onInstallState(pkg, state)
         setup?.onInstallState(pkg, state)
+    }
+
+    private val liveWatcher: () -> Unit = {
+        top.live.update()
+        home.onLiveChange()
+        if (current == LIVE) live.fill()
+        settings.onLiveData()
+    }
+
+    private val announcesHere get() = prefs.setupDone && setup == null && prefs.liveAlerts != Prefs.ALERTS_OFF && HomeWatch.alerts(this) == null
+
+    private val moves by lazy { SeenMoves(this, "home") }
+
+    private fun announcePrices() {
+        val now = System.currentTimeMillis()
+        if (announcesHere) LiveAlerts.moved(Live.coins).filter { moves.first(it, now) }.take(3).forEach { notices.show(Notice.of(this, it)) }
+    }
+
+    fun onLiveChoice() {
+        Live.choose(prefs)
+        HomeWatch.sync(this)
+        liveWatcher()
+    }
+
+    fun openLiveSettings() {
+        showPage(2)
+        settings.openLive()
     }
 
     fun reloadApps() {
@@ -405,7 +474,7 @@ class HomeActivity : Activity(), BackdropHost {
         repaint(root)
         settings.applyColors()
         when {
-            setup != null || current == 1 -> showPageWallpaper()
+            onWallpaper -> showPageWallpaper()
             current == 0 -> home.refreshWallpaper()
         }
     }
@@ -415,10 +484,12 @@ class HomeActivity : Activity(), BackdropHost {
         if (view is ViewGroup) for (i in 0 until view.childCount) repaint(view.getChildAt(i))
     }
 
+    private val onWallpaper get() = current == 1 || current == LIVE || setup != null
+
     private fun showPageWallpaper() {
         if (backdrop.showsProgram) return
         Layers.ambient(this) { layer ->
-            if ((current == 1 || setup != null) && !backdrop.showsProgram &&
+            if (onWallpaper && !backdrop.showsProgram &&
                 layer.key == Layers.ambientKey) {
                 backdrop.show(layer)
             }
@@ -454,6 +525,8 @@ class HomeActivity : Activity(), BackdropHost {
         HomeWatch.sync(this)
         Installer.resumePending(this)
         home.onResumeHome()
+        Live.resume(this)
+        notices.active = true
         settings.refresh()
         setup?.onResumeSetup()
         if (!prefs.setupDone && setup == null) startSetup()
@@ -468,6 +541,8 @@ class HomeActivity : Activity(), BackdropHost {
     override fun onPause() {
         lastFocus = root.findFocus()
         home.onPauseHome()
+        Live.pause()
+        notices.active = false
         super.onPause()
     }
 
@@ -531,7 +606,7 @@ class HomeActivity : Activity(), BackdropHost {
         page.view.alpha = 0f
         page.view.glide(alpha = 1f, duration = 220)
         page.onShown()
-        if (i == 1) showPageWallpaper()
+        if (onWallpaper) showPageWallpaper()
     }
 
     fun focusEntry() { page.entry()?.requestFocus() }
@@ -574,7 +649,7 @@ class HomeActivity : Activity(), BackdropHost {
         s.start()
     }
 
-    fun endSetup() {
+    fun endSetup(to: Int = 0) {
         val s = setup ?: return
         setup = null
         prefs.setupDone = true
@@ -583,19 +658,19 @@ class HomeActivity : Activity(), BackdropHost {
         top.visibility = View.VISIBLE
         top.alpha = 1f
         pages.forEach { it.view.visibility = View.GONE }
-        current = 0
+        current = to
         page.view.visibility = View.VISIBLE
         page.view.alpha = 1f
-        top.select(0)
+        top.select(to)
         pages.forEach { it.rebuild() }
         page.onShown()
-        home.goTop()
+        if (to == SETTINGS) settings.focusRestart() else home.goTop()
     }
 
     private var otherGuardWarned = false
 
-    private fun requestWatch(onAccepted: () -> Unit) {
-        val s = Sheet(this, getString(R.string.home_button), getString(R.string.watch_text))
+    fun requestOverlay(title: Int = R.string.home_button, text: Int = R.string.watch_text, onAccepted: () -> Unit = {}) {
+        val s = Sheet(this, getString(title), getString(text))
         s.row(null, getString(R.string.cancel)) { s.close() }
         s.row("shield", getString(R.string.open_overlay)) {
             s.close()
@@ -606,7 +681,7 @@ class HomeActivity : Activity(), BackdropHost {
     }
 
     fun requestGuard(viaDebug: Boolean = false, onAccepted: () -> Unit = {}) {
-        if (HomeWatch.available) return requestWatch(onAccepted)
+        if (HomeWatch.available) return requestOverlay(onAccepted = onAccepted)
         val disclosure = Sheet(this, getString(R.string.guard_name), getString(R.string.guard_description))
         disclosure.row(null, getString(R.string.cancel)) { disclosure.close() }
         disclosure.row("shield", getString(R.string.yes)) {
@@ -667,7 +742,7 @@ class HomeActivity : Activity(), BackdropHost {
         val name = entry?.label ?: if (SeeClap.isSeeClap(pkg)) "SeeClap" else pkg
         val s = Sheet(this, name, null, pkg)
         val missing = SeeClap.isSeeClap(pkg) && SeeClap.installedPackage(this) == null
-        s.row(null, getString(if (missing) R.string.install else R.string.open)) { s.close(); open(pkg) }
+        s.row(if (missing) "download" else "open", getString(if (missing) R.string.install else R.string.open)) { s.close(); open(pkg) }
         if (home.needsTvPermission(pkg)) s.row("eye", getString(R.string.show_app_programs)) {
             s.close()
             requestTvListings()
@@ -676,22 +751,23 @@ class HomeActivity : Activity(), BackdropHost {
             seeclapRows(s)
             s.row("lock", getString(R.string.always_on_home)) {}.dimmed = true
         } else {
-            val favs = prefs.favorites
-            if (pkg in favs) {
-                val i = favs.indexOf(pkg)
-                if (i > 0) s.row("up", getString(R.string.move_left)) { prefs.favorites = favs.toMutableList().apply { removeAt(i); add(i - 1, pkg) }; s.close(); rebuildAll() }
-                if (i < favs.size - 1) s.row("down", getString(R.string.move_right)) { prefs.favorites = favs.toMutableList().apply { removeAt(i); add(i + 1, pkg) }; s.close(); rebuildAll() }
-                s.row("minus", getString(R.string.remove_favorite)) { prefs.favorites = favs - pkg; s.close(); rebuildAll() }
+            val favs = Apps.favoriteList(this)
+            val i = favs.shown.indexOf(pkg)
+            if (i >= 0) {
+                if (i > 0) s.row("left", getString(R.string.move_left)) { prefs.favorites = favs.moved(pkg, -1); s.close(); rebuildAll() }
+                if (i < favs.shown.lastIndex) s.row("right", getString(R.string.move_right)) { prefs.favorites = favs.moved(pkg, 1); s.close(); rebuildAll() }
+                s.row("minus", getString(R.string.remove_favorite)) { prefs.favorites = favs.without(pkg); s.close(); rebuildAll() }
             } else {
                 s.row("favorites", getString(R.string.add_favorite)) {
-                    if (favs.size >= prefs.favCount - 1) toast(getString(R.string.favorites_full, prefs.favCount))
-                    else { prefs.favorites = favs + pkg; prefs.hidden = prefs.hidden - pkg; s.close(); rebuildAll() }
+                    val added = favs.with(pkg)
+                    if (added == null) toast(getString(R.string.favorites_full, prefs.favCount))
+                    else { prefs.favorites = added; prefs.hidden = prefs.hidden - pkg; s.close(); rebuildAll() }
                 }
             }
             val hidden = pkg in prefs.hidden
             s.row("eye", getString(if (hidden) R.string.show_app else R.string.hide_app)) {
                 prefs.hidden = if (hidden) prefs.hidden - pkg else prefs.hidden + pkg
-                if (!hidden) prefs.favorites = prefs.favorites - pkg
+                if (!hidden) prefs.favorites = favs.without(pkg)
                 s.close(); rebuildAll()
             }
             s.row("info", getString(R.string.app_info)) { s.close(); Apps.openDetails(this, pkg) }
@@ -732,11 +808,19 @@ class HomeActivity : Activity(), BackdropHost {
     fun styleLabel(style: String): String =
         getString(if (style == Prefs.STYLE_ROW) R.string.home_style_row else R.string.home_style_carousel)
 
-    fun onNetworkBack() = home.onNetworkBack()
+    fun onNetworkBack() {
+        home.onNetworkBack()
+        Live.online()
+    }
 
     fun rebuildAll() = pages.forEach { it.rebuild() }
 
-    fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+    private val notices by lazy {
+        Notices(this, attach = { root.addView(it, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END)) },
+            detach = { root.removeView(it) }, onVisible = { top.giveWay(it) })
+    }
+
+    fun toast(text: String) = notices.show(Notice(text))
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

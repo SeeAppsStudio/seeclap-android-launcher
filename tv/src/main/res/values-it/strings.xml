@@ -33,7 +33,7 @@
     <string name="resume">Riprendi</string>
     <string name="watch">Guarda</string>
     <string name="from_start">Dall\'inizio</string>
-    <string name="minutes_left">mancano %d min</string>
+    <string name="time_left">mancano %s</string>
     <string name="key_red">rosso</string>
     <string name="key_green">verde</string>
     <string name="key_yellow">giallo</string>
@@ -88,6 +88,33 @@
     <string name="show_vpn">Mostra la VPN</string>
     <string name="show_vpn_desc">Un\'etichetta VPN accanto all\'ora quando sulla TV è attiva una VPN.</string>
     <string name="vpn_on">VPN attiva</string>
+    <string name="live_title">Cripto e valute</string>
+    <string name="live_desc">Spunta ciò che segui e la Home lo mostra in alto a sinistra. È gratis, e non appare nulla finché non spunti qualcosa.</string>
+    <string name="live_coins">Criptovalute</string>
+    <string name="live_coins_desc">Il prezzo e come è cambiato in 24 ore. Aggiornato ogni 5 minuti.</string>
+    <string name="live_rates">Valute</string>
+    <string name="live_rates_desc">I cambi di riferimento delle banche centrali, su 30 giorni. Cambiano poche volte al giorno: non è tempo reale.</string>
+    <string name="live_currency">Valuta dei prezzi</string>
+    <string name="live_currency_desc">La valuta in cui vengono mostrati i prezzi.</string>
+    <string name="live_on_home">Mostra nella Home</string>
+    <string name="live_on_home_desc">Una capsula a sinistra del menu. Da «Home», premi Sinistra per vedere tutto.</string>
+    <string name="live_alerts">Avvisami</string>
+    <string name="live_alerts_desc" formatted="false">Un avviso in alto a destra quando una criptovaluta che segui si muove di oltre il 5 % in un giorno.</string>
+    <string name="live_alerts_home">Nella Home</string>
+    <string name="live_alerts_always">Anche durante un film</string>
+    <string name="live_overlay_text">Per avvisarti durante un film, attiva «Mostra sopra altre app» per SeeClap Launcher. Appariranno solo questi avvisi, per pochi secondi.</string>
+    <string name="live_sources">Da dove arrivano i dati</string>
+    <string name="live_sources_desc">Da servizi gratuiti. La tua TV chiede solo ciò che hai spuntato.</string>
+    <string name="live_credit_coins">Criptovalute: dati forniti da CoinLore (coinlore.com)</string>
+    <string name="live_credit_rates">Valute: Frankfurter (frankfurter.dev)</string>
+    <string name="live_choose">Scegli cosa seguire</string>
+    <string name="live_empty">Scegli cosa vuoi seguire: apparirà qui.</string>
+    <string name="live_waiting">I dati stanno arrivando. Se non appare nulla, controlla la connessione a Internet.</string>
+    <string name="live_updated">Quotazioni aggiornate: %s</string>
+    <string name="live_silent">Nessuna risposta per ora. Nuovo tentativo automatico.</string>
+    <string name="live_range">In 30 giorni: da %1$s a %2$s</string>
+    <string name="live_day">%s in 24 ore</string>
+    <string name="live_unfollow">Non seguire più</string>
     <string name="update_seeclap">Aggiorna</string>
     <string name="update_on_store">Aggiorna su %s</string>
     <string name="home_style">Visualizzazione di SeeClap</string>
@@ -211,6 +238,7 @@
     <string name="setup_home_ready">Il tasto Home del telecomando ora apre SeeClap Launcher.</string>
     <string name="setup_home_try">Prova: premi Home.</string>
     <string name="setup_home_role">Android ti chiederà quale Home usare: scegli SeeClap Launcher.</string>
+    <string name="setup_role_steps">1.  Premi «Scegli SeeClap Launcher».\n2.  Seleziona SeeClap Launcher.\n3.  Conferma con il pulsante accanto a «Annulla».</string>
     <string name="setup_home_guard">Su questa TV Google tiene il tasto Home. Un\'impostazione di Android permette a SeeClap Launcher di riprenderlo.</string>
     <string name="setup_home_steps">1.  Premi «Apri Accessibilità».\n2.  Scegli «SeeClap Launcher – tasto Home».\n3.  Attivalo: tornerai qui da solo.</string>
     <string name="setup_home_other_guard">«%s» gestisce già il tasto Home: nella stessa pagina, prima disattivalo.</string>
@@ -220,7 +248,7 @@
     <string name="setup_home_restricted">Se Android limita questa impostazione, consulta le informazioni dell’app SeeClap Launcher o scegli Più tardi.</string>
     <string name="open_overlay">Apri l\'impostazione</string>
     <string name="setup_watch_steps">1.  Premi «Apri l\'impostazione».\n2.  Scegli SeeClap Launcher e attivalo.\n3.  Torna qui con Indietro.</string>
-    <string name="watch_text">Su questa TV Google tiene il tasto Home. Per tornare qui, attiva «Mostra sopra altre app» per SeeClap Launcher. Non viene mostrato nulla sopra le tue app: si riapre solo quando premi Home.</string>
+    <string name="watch_text">Su questa TV Google tiene il tasto Home. Per tornare qui, attiva «Mostra sopra altre app» per SeeClap Launcher. Senza il tuo consenso non viene mostrato nulla sopra le tue app: si riapre solo quando premi Home.</string>
     <string name="setup_remote_title">Un tasto per SeeClap</string>
     <string name="setup_remote_text">Premi il tasto del telecomando che deve aprire SeeClap, per esempio YouTube o Netflix. Una pressione lunga aprirà sempre l\'app originale.</string>
     <string name="setup_remote_streamer">Telecomando del Google TV Streamer: il tasto stella si può impostare anche nelle impostazioni della TV.</string>
@@ -229,4 +257,5 @@
     <string name="setup_clean_text">SeeClap Launcher può svuotare le cache e fermare ciò che gira per niente. Non si elimina nulla senza il tuo consenso.</string>
     <string name="setup_done_title">Tutto pronto</string>
     <string name="setup_done_text">Premi Home in qualsiasi momento per tornare qui.</string>
+    <string name="setup_done_no_home">Per tornare qui, apri SeeClap Launcher dall\'elenco delle tue app. Puoi attivare il tasto Home quando vuoi in Impostazioni › Tasto Home.</string>
 </resources>
