@@ -33,7 +33,7 @@
     <string name="resume">फिर से शुरू करें</string>
     <string name="watch">देखें</string>
     <string name="from_start">शुरू से</string>
-    <string name="minutes_left">%d मिनट बाकी</string>
+    <string name="time_left">%s बाकी</string>
     <string name="key_red">लाल</string>
     <string name="key_green">हरा</string>
     <string name="key_yellow">पीला</string>
@@ -88,6 +88,33 @@
     <string name="show_vpn">VPN दिखाएँ</string>
     <string name="show_vpn_desc">टीवी पर VPN चालू होने पर समय के पास VPN बैज।</string>
     <string name="vpn_on">VPN चालू</string>
+    <string name="live_title">क्रिप्टो और मुद्राएँ</string>
+    <string name="live_desc">जो आप फ़ॉलो करते हैं उस पर टिक करें, होम उसे ऊपर बाईं ओर दिखाएगा। मुफ़्त है, और बिना टिक के कुछ नहीं दिखता।</string>
+    <string name="live_coins">क्रिप्टोकरेंसी</string>
+    <string name="live_coins_desc">कीमत और 24 घंटे में उसका बदलाव। हर 5 मिनट में अपडेट।</string>
+    <string name="live_rates">मुद्राएँ</string>
+    <string name="live_rates_desc">केंद्रीय बैंकों की 30 दिन की संदर्भ दरें। ये दिन में कुछ ही बार बदलती हैं: यह रीयल टाइम नहीं है।</string>
+    <string name="live_currency">कीमतों की मुद्रा</string>
+    <string name="live_currency_desc">वह मुद्रा जिसमें कीमतें दिखती हैं।</string>
+    <string name="live_on_home">होम पर दिखाएँ</string>
+    <string name="live_on_home_desc">मेन्यू के बाईं ओर एक कैप्सूल। सब कुछ देखने के लिए “होम” से बायाँ बटन दबाएँ।</string>
+    <string name="live_alerts">मुझे सूचित करें</string>
+    <string name="live_alerts_desc" formatted="false">जब आपकी फ़ॉलो की हुई कोई क्रिप्टोकरेंसी एक दिन में 5% से ज़्यादा बदले, तो ऊपर दाईं ओर एक सूचना।</string>
+    <string name="live_alerts_home">होम पर</string>
+    <string name="live_alerts_always">फ़िल्म के दौरान भी</string>
+    <string name="live_overlay_text">फ़िल्म के दौरान सूचना पाने के लिए SeeClap Launcher के लिए “दूसरे ऐप्लिकेशन के ऊपर दिखाना” चालू करें। सिर्फ़ यही सूचनाएँ कुछ सेकंड के लिए दिखेंगी।</string>
+    <string name="live_sources">डेटा कहाँ से आता है</string>
+    <string name="live_sources_desc">मुफ़्त सेवाओं से। आपका टीवी उनसे सिर्फ़ वही माँगता है जिस पर आपने टिक किया है।</string>
+    <string name="live_credit_coins">क्रिप्टोकरेंसी: डेटा CoinLore से (coinlore.com)</string>
+    <string name="live_credit_rates">मुद्राएँ: Frankfurter (frankfurter.dev)</string>
+    <string name="live_choose">क्या फ़ॉलो करना है चुनें</string>
+    <string name="live_empty">चुनें कि आप क्या फ़ॉलो करना चाहते हैं: वह यहाँ दिखेगा।</string>
+    <string name="live_waiting">डेटा आ रहा है। कुछ न दिखे तो इंटरनेट कनेक्शन जाँचें।</string>
+    <string name="live_updated">भाव अपडेट हुए: %s</string>
+    <string name="live_silent">अभी जवाब नहीं मिल रहा है। अपने-आप फिर कोशिश होगी।</string>
+    <string name="live_range">30 दिनों में: %1$s से %2$s तक</string>
+    <string name="live_day">24 घंटे में %s</string>
+    <string name="live_unfollow">फ़ॉलो करना बंद करें</string>
     <string name="update_seeclap">अपडेट करें</string>
     <string name="update_on_store">%s पर अपडेट करें</string>
     <string name="home_style">SeeClap का डिस्प्ले</string>
@@ -211,6 +238,7 @@
     <string name="setup_home_ready">रिमोट का होम बटन अब SeeClap Launcher खोलता है।</string>
     <string name="setup_home_try">आज़माएँ: होम दबाएँ।</string>
     <string name="setup_home_role">Android पूछेगा कि कौन-सी होम स्क्रीन इस्तेमाल करनी है: SeeClap Launcher चुनें।</string>
+    <string name="setup_role_steps">1.  “SeeClap Launcher चुनें” दबाएँ।\n2.  सूची में SeeClap Launcher चुनें।\n3.  “रद्द करें” के बगल वाले बटन से पुष्टि करें।</string>
     <string name="setup_home_guard">इस टीवी पर होम बटन Google के पास रहता है। Android की एक सेटिंग से SeeClap Launcher इसे वापस ले सकता है।</string>
     <string name="setup_home_steps">1.  “सुलभता खोलें” दबाएँ।\n2.  “SeeClap Launcher – होम बटन” चुनें।\n3.  इसे चालू करें: आप अपने आप यहाँ लौट आएँगे।</string>
     <string name="setup_home_other_guard">“%s” पहले से होम बटन संभाल रहा है: उसी पेज पर पहले उसे बंद करें।</string>
@@ -220,7 +248,7 @@
     <string name="setup_home_restricted">अगर Android इस सेटिंग पर रोक लगाए, तो SeeClap Launcher की ऐप्लिकेशन जानकारी देखें या बाद में चुनें।</string>
     <string name="open_overlay">सेटिंग खोलें</string>
     <string name="setup_watch_steps">1.  “सेटिंग खोलें” दबाएँ।\n2.  SeeClap Launcher चुनें और इसे चालू करें।\n3.  वापस बटन से यहाँ लौटें।</string>
-    <string name="watch_text">इस टीवी पर होम बटन Google के पास रहता है। यहाँ लौटने के लिए SeeClap Launcher के लिए “दूसरे ऐप्लिकेशन के ऊपर दिखाना” चालू करें। यह आपके ऐप्लिकेशन के ऊपर कुछ नहीं दिखाता: यह सिर्फ़ होम दबाने पर फिर से खुलता है।</string>
+    <string name="watch_text">इस टीवी पर होम बटन Google के पास रहता है। यहाँ लौटने के लिए SeeClap Launcher के लिए “दूसरे ऐप्लिकेशन के ऊपर दिखाना” चालू करें। आपकी सहमति के बिना यह आपके ऐप्लिकेशन के ऊपर कुछ नहीं दिखाता: यह सिर्फ़ होम दबाने पर फिर से खुलता है।</string>
     <string name="setup_remote_title">SeeClap के लिए एक बटन</string>
     <string name="setup_remote_text">रिमोट का वह बटन दबाएँ जिससे SeeClap खुलना चाहिए, जैसे YouTube या Netflix। देर तक दबाने पर मूल ऐप ही खुलेगा।</string>
     <string name="setup_remote_streamer">Google TV Streamer का रिमोट: स्टार बटन टीवी की सेटिंग्स में भी सेट किया जा सकता है।</string>
@@ -229,4 +257,5 @@
     <string name="setup_clean_text">SeeClap Launcher कैश खाली कर सकता है और बेवजह चलने वाली चीज़ें रोक सकता है। आपकी सहमति के बिना कुछ नहीं हटाया जाता।</string>
     <string name="setup_done_title">सब तैयार है</string>
     <string name="setup_done_text">यहाँ लौटने के लिए कभी भी होम दबाएँ।</string>
+    <string name="setup_done_no_home">यहाँ लौटने के लिए अपनी ऐप सूची में SeeClap Launcher खोलें। आप होम बटन कभी भी सेटिंग्स › होम बटन में चालू कर सकते हैं।</string>
 </resources>

@@ -6,13 +6,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.graphics.LinearGradient
+import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.util.LruCache
@@ -22,6 +21,49 @@ import kotlin.math.max
 class Layer(val key: String, val sharp: Bitmap, val blur: Bitmap) {
     val isAmbient = key.startsWith("wall:ambient:")
     val blurShader = BitmapShader(blur, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+
+    val leftLight = lightness(0f, 0.3f, 0.45f, 0.68f)
+
+    val meanLight = lightness(0f, 0f, 1f, 1f)
+
+    val topLight = FloatArray(TOP_CELLS) { i -> lightness(i / TOP_CELLS.toFloat(), 0f, (i + 1f) / TOP_CELLS, 0.12f) }
+
+    companion object { const val TOP_CELLS = 16 }
+
+    private var rise: Bitmap? = null
+    private var riseRow = 0
+    private var riseKey = -1f
+
+    fun riseFrom(from: Float, to: Float): Pair<Bitmap, Int> {
+        rise?.let { if (riseKey == from) return it to riseRow }
+        val w = blur.width
+        val top = from.toInt().coerceIn(0, blur.height - 1)
+        val rows = blur.height - top
+        val px = IntArray(w * rows)
+        blur.getPixels(px, 0, w, 0, top, w, rows)
+        for (y in 0 until rows) {
+            val f = ((top + y + 0.5f - from) / (to - from)).coerceIn(0f, 1f)
+            val alpha = (255 * f * f * (3 - 2 * f)).toInt() shl 24
+            for (x in y * w until (y + 1) * w) px[x] = alpha or (px[x] and 0xFFFFFF)
+        }
+        val band = Bitmap.createBitmap(px, w, rows, Bitmap.Config.ARGB_8888)
+        rise = band
+        riseRow = top
+        riseKey = from
+        return band to top
+    }
+
+    private fun lightness(l: Float, t: Float, r: Float, b: Float): Float {
+        val x = (l * blur.width).toInt()
+        val y = (t * blur.height).toInt()
+        val w = max(1, (r * blur.width).toInt() - x)
+        val h = max(1, (b * blur.height).toInt() - y)
+        val px = IntArray(w * h)
+        blur.getPixels(px, 0, w, x, y, w, h)
+        var sum = 0L
+        for (c in px) sum += 299 * Color.red(c) + 587 * Color.green(c) + 114 * Color.blue(c)
+        return sum / (px.size * 255_000f)
+    }
 }
 
 object Layers {
@@ -44,16 +86,6 @@ object Layers {
 
     val ambientKey get() = "wall:ambient:${Appearance.ambientResource(Ui.isDay)}"
 
-    fun homeShade(height: Float): LinearGradient {
-        val h = height.coerceAtLeast(1f)
-        if (!Ui.isDay) return LinearGradient(0f, 0f, 0f, h,
-            intArrayOf(Ui.black(0.38f), Ui.black(0f), Ui.black(0f), Ui.black(0.5f)),
-            floatArrayOf(0f, 0.17f, 0.52f, 1f), Shader.TileMode.CLAMP)
-        return LinearGradient(0f, 0f, 0f, h,
-            intArrayOf(Ui.scrim(0.87f), Ui.scrim(0.76f), Ui.scrim(0f), Ui.scrim(0f), Ui.scrim(0.65f)),
-            floatArrayOf(0f, 0.085f, 0.24f, 0.55f, 1f), Shader.TileMode.CLAMP)
-    }
-
     fun ambient(context: Context, done: (Layer) -> Unit) {
         val key = ambientKey
         val resources = context.applicationContext.resources
@@ -74,6 +106,14 @@ object Layers {
 }
 
 class Backdrop {
+    companion object {
+
+        const val APPS_DIM = 0.33f
+
+        const val PAGE_DIM = 0.55f
+        private const val PAGE_CREAM = 0.8f
+    }
+
     var current: Layer? = null
         private set
     val showsProgram: Boolean get() = current?.key?.startsWith("img:") == true
@@ -84,15 +124,69 @@ class Backdrop {
         val from = if (previous?.isAmbient == true) 1f - t else 0f
         return from + if (current?.isAmbient == true) t else 0f
     }
+
+    var dim = 0f
+        set(v) { if (field != v) { field = v; refresh() } }
+
+    val creamVeil: Float get() = when {
+        !Ui.isDay || dim <= APPS_DIM -> 0f
+        dim <= PAGE_DIM -> (dim - APPS_DIM) / (PAGE_DIM - APPS_DIM) * PAGE_CREAM
+        else -> PAGE_CREAM + (dim - PAGE_DIM) * 0.8f
+    }
+
+    val darkVeil: Float get() {
+        if (dim <= 0f) return 0f
+        val need = GlassView.shadeUnderWhite(blend { it.meanLight })
+        val inApps = (dim / APPS_DIM).coerceAtMost(1f)
+        return when {
+            Ui.isDay -> need * inApps * onPicture
+            dim <= APPS_DIM -> inApps * max(APPS_DIM, need)
+            else -> max(dim, need)
+        }
+    }
+
+    val onPicture: Float get() =
+        if (Ui.isDay) (1f - ambientFraction) * (1f - (creamVeil / PAGE_CREAM).coerceAtMost(1f)) else 1f
+
+    private inline fun blend(of: (Layer) -> Float): Float {
+        val now = current?.let { of(it) } ?: 0f
+        val before = previous?.let { of(it) } ?: return now
+        return before + (now - before) * t
+    }
+
+    private val leftLight: Float get() = blend { it.leftLight }
+
+    fun topLight(view: View): Float {
+        val w = view.rootView.width
+        if (w <= 0) return 0f
+        view.getLocationInWindow(loc)
+        val last = Layer.TOP_CELLS - 1
+        val from = (loc[0] * Layer.TOP_CELLS / w).coerceIn(0, last)
+        val to = ((loc[0] + view.width) * Layer.TOP_CELLS / w).coerceIn(from, last)
+        return blend { layer ->
+            var top = 0f
+            for (i in from..to) top = max(top, layer.topLight[i])
+            top
+        }
+    }
+
+    var onTone: ((Float) -> Unit)? = null
+    private var tone = -1f
+
     private var fader: ValueAnimator? = null
     private val watchers = LinkedHashSet<View>()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val m = Matrix()
     private val loc = IntArray(2)
+    private val cover = RectF()
 
     fun watch(v: View) { watchers += v }
     fun unwatch(v: View) { watchers -= v }
-    private fun refresh() = watchers.forEach { it.invalidate() }
+    fun refresh() {
+        watchers.forEach { it.invalidate() }
+        val now = onPicture
+        if (now != tone) { tone = now; onTone?.invoke(now) }
+    }
 
     fun show(layer: Layer, fade: Boolean = true) {
         if (current?.key == layer.key) return
@@ -129,6 +223,56 @@ class Backdrop {
         current?.let { drawCover(canvas, it.blur, w, h, alpha * if (previous != null) t else 1f) }
     }
 
+    fun drawBlurRise(canvas: Canvas, w: Int, h: Int, from: Float, to: Float, alpha: Float) {
+        if (alpha <= 0f || to <= from) return
+        val now = current ?: return
+
+        if (now.isAmbient && previous?.isAmbient != false) return
+        previous?.let { rise(canvas, it, w, h, from, to, alpha) }
+        rise(canvas, now, w, h, from, to, alpha * if (previous != null) t else 1f)
+    }
+
+    private fun rise(canvas: Canvas, layer: Layer, w: Int, h: Int, from: Float, to: Float, alpha: Float) {
+        if (alpha <= 0f) return
+        val bmp = layer.blur
+        val scale = max(w / bmp.width.toFloat(), h / bmp.height.toFloat())
+        val left = (w - bmp.width * scale) / 2f
+        val top = (h - bmp.height * scale) * 0.3f
+        val (band, row) = layer.riseFrom((from - top) / scale, (to - top) / scale)
+        paint.shader = null
+        paint.alpha = (alpha * 255).toInt()
+        cover.set(left, top + row * scale, left + bmp.width * scale, top + bmp.height * scale)
+        canvas.drawBitmap(band, null, cover, paint)
+    }
+
+    var cornerShade = 0f
+        set(v) { if (field != v) { field = v; refresh() } }
+    private val corner = RadialGradient(0f, 0f, 1f,
+        intArrayOf(Ui.black(0.8f), Ui.black(0.62f), Ui.black(0.3f), Ui.black(0f)),
+        floatArrayOf(0f, 0.35f, 0.68f, 1f), Shader.TileMode.CLAMP)
+    private val cornerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    private fun cornerPaint(w: Float, h: Float, dx: Float, dy: Float): Paint {
+
+        val need = 0.5f + 0.5f * ((leftLight - 0.12f) / 0.4f).coerceIn(0f, 1f)
+        m.setScale(w * 0.72f, h * 0.86f)
+        m.postTranslate(w * 0.05f - dx, h * 0.7f - dy)
+        corner.setLocalMatrix(m)
+        cornerPaint.shader = corner
+        cornerPaint.alpha = (cornerShade * need * 255).toInt()
+        return cornerPaint
+    }
+
+    fun drawCorner(canvas: Canvas, w: Int, h: Int) {
+        if (cornerShade > 0f) canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), cornerPaint(w.toFloat(), h.toFloat(), 0f, 0f))
+    }
+
+    fun drawCornerBehind(canvas: Canvas, view: View, shape: Path) {
+        if (cornerShade <= 0f) return
+        view.getLocationInWindow(loc)
+        canvas.drawPath(shape, cornerPaint(view.rootView.width.toFloat(), view.rootView.height.toFloat(), loc[0].toFloat(), loc[1].toFloat()))
+    }
+
     private fun drawCover(canvas: Canvas, bmp: Bitmap, w: Int, h: Int, alpha: Float) {
         if (alpha <= 0f) return
         val scale = max(w / bmp.width.toFloat(), h / bmp.height.toFloat())
@@ -139,20 +283,21 @@ class Backdrop {
         val top = (h - dh) * 0.3f
         paint.shader = null
         paint.alpha = (alpha * 255).toInt()
-        canvas.drawBitmap(bmp, null, RectF(left, top, left + dw, top + dh), paint)
+        cover.set(left, top, left + dw, top + dh)
+        canvas.drawBitmap(bmp, null, cover, paint)
     }
 
-    fun drawBehind(canvas: Canvas, view: View, shape: Path) {
+    fun drawBehind(canvas: Canvas, view: View, shape: Path, light: Paint? = null, strength: Float = 1f) {
         val root = view.rootView ?: return
         view.getLocationInWindow(loc)
         val rw = root.width.toFloat()
         val rh = root.height.toFloat()
         if (rw <= 0f) return
-        previous?.let { slice(canvas, it, loc, rw, rh, shape, 1f) }
-        current?.let { slice(canvas, it, loc, rw, rh, shape, if (previous != null) t else 1f) }
+        previous?.let { slice(canvas, it, rw, rh, shape, light ?: paint, if (light != null) strength * (1f - t) else 1f) }
+        current?.let { slice(canvas, it, rw, rh, shape, light ?: paint, strength * if (previous != null) t else 1f) }
     }
 
-    private fun slice(canvas: Canvas, layer: Layer, loc: IntArray, rw: Float, rh: Float, shape: Path, alpha: Float) {
+    private fun slice(canvas: Canvas, layer: Layer, rw: Float, rh: Float, shape: Path, paint: Paint, alpha: Float) {
         if (alpha <= 0f) return
         val bmp = layer.blur
         val scale = max(rw / bmp.width, rh / bmp.height)
@@ -172,44 +317,32 @@ class BackdropView(context: Context, private val backdrop: Backdrop) : View(cont
 
     var blurMix = 0f
         set(v) { field = v; invalidate() }
+    var dim by backdrop::dim
 
-    var dim = 0f
+    var bottomBlur = 1f
         set(v) { field = v; invalidate() }
 
-    var bottomShade = 1f
-        set(v) { field = v; invalidate() }
+    var leftShade by backdrop::cornerShade
 
-    var leftShade = 0f
-        set(v) { field = v; invalidate() }
-
-    private val shadePaint = Paint()
     private var anim: ValueAnimator? = null
-    private var vertical: LinearGradient? = null
-    private var horizontal: LinearGradient? = null
+
+    private var blurFrom = 0f
+    private var blurTo = 0f
 
     init { applyColors() }
 
     override fun applyColors() {
         setBackgroundColor(Ui.surface)
-        updateShades(width, height)
-        invalidate()
+        backdrop.refresh()
     }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); backdrop.watch(this) }
     override fun onDetachedFromWindow() { backdrop.unwatch(this); super.onDetachedFromWindow() }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = updateShades(w, h)
-
-    private fun updateShades(w: Int, h: Int) {
-        if (w <= 0 || h <= 0) return
-        vertical = Layers.homeShade(h.toFloat())
-
-        horizontal = if (!Ui.isDay) LinearGradient(0f, 0f, w.toFloat(), 0f,
-            intArrayOf(Ui.black(0.62f), Ui.black(0.2f), Ui.black(0f)),
-            floatArrayOf(0f, 0.45f, 0.7f), Shader.TileMode.CLAMP)
-        else LinearGradient(0f, 0f, w.toFloat(), 0f,
-            intArrayOf(Ui.black(0.92f), Ui.black(0.88f), Ui.black(0.84f), Ui.black(0.64f), Ui.black(0f)),
-            floatArrayOf(0f, 0.36f, 0.52f, 0.64f, 0.90f), Shader.TileMode.CLAMP)
+    fun bandAt(top: Int, height: Int) {
+        blurFrom = Ui.pxf(top - 14)
+        blurTo = Ui.pxf(top + height / 2)
+        invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -217,36 +350,27 @@ class BackdropView(context: Context, private val backdrop: Backdrop) : View(cont
         val h = height
         if (blurMix < 1f) backdrop.drawSharp(canvas, w, h, 1f)
         backdrop.drawBlurFull(canvas, w, h, blurMix)
-        if (dim > 0f) {
-            val alpha = if (Ui.isDay) 1f - (1f - dim) * (1f - dim) else dim
-            canvas.drawColor(Ui.scrim(alpha))
-        }
-        val programShade = bottomShade * (1f - backdrop.ambientFraction)
-        if (programShade > 0f) {
-            shadePaint.shader = vertical
-            shadePaint.alpha = (programShade * 255).toInt()
-            canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), shadePaint)
-        }
-        if (leftShade > 0f) {
-            shadePaint.shader = horizontal
-            shadePaint.alpha = (leftShade * 255).toInt()
-            canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), shadePaint)
-        }
+        val dark = backdrop.darkVeil
+        if (dark > 0f) canvas.drawColor(Ui.black(dark))
+        val cream = backdrop.creamVeil
+        if (cream > 0f) canvas.drawColor(Ui.scrim(cream))
+        if (blurMix < 1f) backdrop.drawBlurRise(canvas, w, h, blurFrom, blurTo, bottomBlur * (1f - blurMix))
+        backdrop.drawCorner(canvas, w, h)
     }
 
-    private val target = floatArrayOf(blurMix, dim, bottomShade, leftShade)
+    private val target = floatArrayOf(blurMix, dim, bottomBlur, leftShade)
 
     fun animateTo(blur: Float? = null, dim: Float? = null, bottom: Float? = null, left: Float? = null, duration: Long = 320) {
         blur?.let { target[0] = it }
         dim?.let { target[1] = it }
         bottom?.let { target[2] = it }
         left?.let { target[3] = it }
-        val from = floatArrayOf(blurMix, this.dim, bottomShade, leftShade)
+        val from = floatArrayOf(blurMix, this.dim, bottomBlur, leftShade)
         val to = target.copyOf()
         val ms = Ui.ms(duration)
         anim?.cancel()
         if (ms == 0L) {
-            blurMix = to[0]; this.dim = to[1]; bottomShade = to[2]; leftShade = to[3]
+            blurMix = to[0]; this.dim = to[1]; bottomBlur = to[2]; leftShade = to[3]
             return
         }
         anim = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -256,7 +380,7 @@ class BackdropView(context: Context, private val backdrop: Backdrop) : View(cont
                 val f = it.animatedValue as Float
                 blurMix = from[0] + (to[0] - from[0]) * f
                 this@BackdropView.dim = from[1] + (to[1] - from[1]) * f
-                bottomShade = from[2] + (to[2] - from[2]) * f
+                bottomBlur = from[2] + (to[2] - from[2]) * f
                 leftShade = from[3] + (to[3] - from[3]) * f
             }
             start()

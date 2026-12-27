@@ -25,6 +25,8 @@ object Ui {
         isDay = Appearance.isDay(Prefs.get(context).theme, context.resources.configuration.uiMode)
     }
 
+    const val TITLE_TOP = 162
+
     val surface: Int get() = if (isDay) 0xFFDDE2DC.toInt() else NIGHT
 
     private fun withOpacity(rgb: Int, alpha: Float): Int =
@@ -53,8 +55,8 @@ object Ui {
     val ease: TimeInterpolator = PathInterpolator(0.2f, 0.9f, 0.25f, 1f)
     val decel: TimeInterpolator = DecelerateInterpolator(1.6f)
 
-    fun init(context: Context) {
-        updateTheme(context)
+    fun init(context: Context, night: Boolean = false) {
+        if (night) isDay = false else updateTheme(context)
         val dm = context.resources.displayMetrics
         unit = max(dm.widthPixels, dm.heightPixels) / 1920f
         val am = context.getSystemService(ActivityManager::class.java)
@@ -95,35 +97,37 @@ object Ui {
 
 class Grid(n: Int) {
     val n = if (n == 5) 5 else 6
-
-    val margin = 36
+    val margin = 50
     val bw = 1920 - 2 * margin
 
-    val pad = 24
-    val gap = if (this.n == 6) 34 else 40
-    val tw = (bw - 2 * pad - (this.n - 1) * gap) / this.n
+    val padX = 40
+    val padY = 44
+    val gap = if (this.n == 6) 48 else 55
+    val tw = (bw - 2 * padX - (this.n - 1) * gap) / this.n
     val th = Math.round(tw * 9f / 16f)
     val step = tw + gap
 
-    val bh = pad + th + pad
+    val lift = if (this.n == 6) TileView.LIFT else 1.18f
+
+    val bh = padY + th + padY
     val bandLeft = margin
 
     val bandTop = 1080 - PEEK - GAP - bh
-    val x0 = bandLeft + pad
+    val x0 = bandLeft + padX
 
     val gridTop = bandTop + bh + GAP
 
-    val tileRadius = th * Squircle.ROUND
+    val bandRadius = bh * 0.27f
 
-    val bandRadius = tileRadius + pad
-
-    fun favX(i: Int, count: Int) = pad + (this.n - count.coerceIn(1, this.n)) * step / 2 + i * step
+    fun favX(i: Int, count: Int) = padX + (this.n - count.coerceIn(1, this.n)) * step / 2 + i * step
 
     companion object {
 
-        const val PEEK = 44
+        const val PEEK = 26
 
-        const val GAP = 26
+        const val GAP = 40
+
+        const val SPREAD = 30
     }
 }
 

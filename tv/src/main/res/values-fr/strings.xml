@@ -33,7 +33,7 @@
     <string name="resume">Reprendre</string>
     <string name="watch">Regarder</string>
     <string name="from_start">Depuis le début</string>
-    <string name="minutes_left">il reste %d min</string>
+    <string name="time_left">il reste %s</string>
     <string name="key_red">rouge</string>
     <string name="key_green">vert</string>
     <string name="key_yellow">jaune</string>
@@ -88,6 +88,33 @@
     <string name="show_vpn">Afficher le VPN</string>
     <string name="show_vpn_desc">Un badge VPN à côté de l\'heure quand un VPN est allumé sur la TV.</string>
     <string name="vpn_on">VPN allumé</string>
+    <string name="live_title">Cryptos et devises</string>
+    <string name="live_desc">Vous cochez ce que vous suivez, l\'accueil l\'affiche en haut à gauche. Gratuit, et rien n\'apparaît tant que rien n\'est coché.</string>
+    <string name="live_coins">Cryptomonnaies</string>
+    <string name="live_coins_desc">Le prix, et ce qu\'il a fait en 24 heures. Mis à jour toutes les 5 minutes.</string>
+    <string name="live_rates">Devises</string>
+    <string name="live_rates_desc">Les cours de référence des banques centrales, sur 30 jours. Ils changent quelques fois par jour : ce n\'est pas du temps réel.</string>
+    <string name="live_currency">Monnaie des prix</string>
+    <string name="live_currency_desc">La monnaie dans laquelle les prix s\'affichent.</string>
+    <string name="live_on_home">Montrer sur l\'accueil</string>
+    <string name="live_on_home_desc">Une capsule à gauche du menu. Depuis « Accueil », appuyez sur Gauche pour tout voir.</string>
+    <string name="live_alerts">Me prévenir</string>
+    <string name="live_alerts_desc" formatted="false">Une annonce en haut à droite quand une cryptomonnaie que vous suivez bouge de plus de 5 % en un jour.</string>
+    <string name="live_alerts_home">Sur l\'accueil</string>
+    <string name="live_alerts_always">Même pendant un film</string>
+    <string name="live_overlay_text">Pour vous prévenir pendant un film, activez « Superposer aux autres applications » pour SeeClap Launcher. Seules ces annonces s\'afficheront, quelques secondes.</string>
+    <string name="live_sources">D\'où viennent les données</string>
+    <string name="live_sources_desc">De services gratuits. Votre TV leur demande seulement ce que vous avez coché.</string>
+    <string name="live_credit_coins">Cryptomonnaies : données fournies par CoinLore (coinlore.com)</string>
+    <string name="live_credit_rates">Devises : Frankfurter (frankfurter.dev)</string>
+    <string name="live_choose">Choisir quoi suivre</string>
+    <string name="live_empty">Choisissez ce que vous voulez suivre : ça s\'affichera ici.</string>
+    <string name="live_waiting">Les données arrivent. Si rien ne s\'affiche, vérifiez la connexion à Internet.</string>
+    <string name="live_updated">Cours mis à jour : %s</string>
+    <string name="live_silent">Pas de réponse pour l\'instant. Nouvel essai automatique.</string>
+    <string name="live_range">Sur 30 jours : de %1$s à %2$s</string>
+    <string name="live_day">%s en 24 heures</string>
+    <string name="live_unfollow">Ne plus suivre</string>
     <string name="update_seeclap">Mettre à jour</string>
     <string name="update_on_store">Mettre à jour sur %s</string>
     <string name="home_style">Affichage de SeeClap</string>
@@ -211,6 +238,7 @@
     <string name="setup_home_ready">Le bouton Accueil de la télécommande ouvre maintenant SeeClap Launcher.</string>
     <string name="setup_home_try">Essayez : appuyez sur Accueil.</string>
     <string name="setup_home_role">Android va vous demander quel accueil utiliser : choisissez SeeClap Launcher.</string>
+    <string name="setup_role_steps">1.  Appuyez sur « Choisir SeeClap Launcher ».\n2.  Cochez SeeClap Launcher.\n3.  Validez avec le bouton à côté d\'« Annuler ».</string>
     <string name="setup_home_guard">Sur cette TV, Google garde le bouton Accueil. Un réglage d\'Android permet à SeeClap Launcher de le récupérer.</string>
     <string name="setup_home_steps">1.  Appuyez sur « Ouvrir Accessibilité ».\n2.  Choisissez « SeeClap Launcher – bouton Accueil ».\n3.  Activez-le : vous revenez ici tout seul.</string>
     <string name="setup_home_other_guard">« %s » garde déjà le bouton Accueil : sur la même page, désactivez-le d\'abord.</string>
@@ -220,7 +248,7 @@
     <string name="setup_home_restricted">Si le réglage est restreint, consultez la fiche Android de SeeClap Launcher ou choisissez Plus tard.</string>
     <string name="open_overlay">Ouvrir le réglage</string>
     <string name="setup_watch_steps">1.  Appuyez sur « Ouvrir le réglage ».\n2.  Choisissez SeeClap Launcher et activez-le.\n3.  Revenez ici avec Retour.</string>
-    <string name="watch_text">Sur cette TV, Google garde le bouton Accueil. Pour revenir ici, activez « Superposer aux autres applications » pour SeeClap Launcher. Rien ne s’affiche par-dessus vos apps : il se rouvre seulement quand vous appuyez sur Accueil.</string>
+    <string name="watch_text">Sur cette TV, Google garde le bouton Accueil. Pour revenir ici, activez « Superposer aux autres applications » pour SeeClap Launcher. Sans votre accord, rien ne s’affiche par-dessus vos apps : il se rouvre seulement quand vous appuyez sur Accueil.</string>
     <string name="setup_remote_title">Un bouton pour SeeClap</string>
     <string name="setup_remote_text">Pressez le bouton de la télécommande qui doit ouvrir SeeClap, par exemple YouTube ou Netflix. Un appui long ouvrira toujours l\'app d\'origine.</string>
     <string name="setup_remote_streamer">Télécommande du Google TV Streamer : le bouton étoile se règle aussi dans les réglages de la TV.</string>
@@ -229,4 +257,5 @@
     <string name="setup_clean_text">SeeClap Launcher peut vider les caches et couper ce qui tourne pour rien. Rien n\'est supprimé sans votre accord.</string>
     <string name="setup_done_title">C\'est prêt</string>
     <string name="setup_done_text">Appuyez sur Accueil à tout moment pour revenir ici.</string>
+    <string name="setup_done_no_home">Pour revenir ici, ouvrez SeeClap Launcher dans la liste de vos apps. Vous pouvez activer le bouton Accueil quand vous voulez dans Réglages › Bouton Accueil.</string>
 </resources>

@@ -36,13 +36,24 @@ object HomeButton {
 
     fun isGoogleTv(context: Context) = SeeClap.isInstalled(context, GOOGLE_TV_HOME)
 
+    private fun outranked(context: Context) = runCatching {
+        context.packageManager.queryIntentActivities(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY,
+        ).any { it.priority > 0 && it.activityInfo.packageName != context.packageName }
+    }.getOrDefault(false)
+
     fun canAskRole(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < 29 || isGoogleTv(context)) return false
+        if (Build.VERSION.SDK_INT < 29 || isGoogleTv(context) || outranked(context)) return false
         val rm = context.getSystemService(RoleManager::class.java) ?: return false
         return rm.isRoleAvailable(RoleManager.ROLE_HOME) && !rm.isRoleHeld(RoleManager.ROLE_HOME)
     }
 
-    fun askRole(activity: Activity, requestCode: Int): Boolean {
+    fun choose(activity: Activity, requestCode: Int): Boolean =
+        (asks++ < 2 && askRole(activity, requestCode)) || openHomeSettings(activity) || askRole(activity, requestCode)
+
+    private var asks = 0
+
+    private fun askRole(activity: Activity, requestCode: Int): Boolean {
         if (Build.VERSION.SDK_INT < 29) return false
         val rm = activity.getSystemService(RoleManager::class.java) ?: return false
         return runCatching { activity.startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), requestCode); true }
@@ -58,11 +69,11 @@ object HomeButton {
         return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
     }
 
-    fun ready(context: Context) = isDefault(context) || guardEnabled(context)
+    fun ready(context: Context) = isDefault(context) || (guardEnabled(context) && Prefs.get(context).guardOn)
 
     fun openAccessibility(context: Context): Boolean = open(context, Settings.ACTION_ACCESSIBILITY_SETTINGS)
 
-    fun openHomeSettings(context: Context): Boolean = open(context, Settings.ACTION_HOME_SETTINGS)
+    private fun openHomeSettings(context: Context): Boolean = open(context, Settings.ACTION_HOME_SETTINGS)
 
     fun open(context: Context, action: String): Boolean = systemPage(context, Intent(action))
 
@@ -85,10 +96,11 @@ object HomeButton {
 
     fun openStockHome(context: Context): Boolean {
         val pkg = defaultHome(context)?.takeIf { it != context.packageName && it != "android" } ?: return false
+        HomeGuardService.stockHomeAllowed = true
         return runCatching {
             context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(pkg)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
-        }.getOrDefault(false)
+        }.getOrElse { HomeGuardService.stockHomeAllowed = false; false }
     }
 }
 
@@ -142,6 +154,10 @@ class HomeGuardService : AccessibilityService() {
 
         @Volatile var learner: ((keyCode: Int, scanCode: Int) -> Unit)? = null
 
+        @Volatile var stockHomeAllowed = false
+
+        @Volatile var tryingHome = false
+
         fun reload() = running?.loadConfig()
 
         const val HOME_KEY_DELAY_MS = 250L
@@ -184,6 +200,7 @@ class HomeGuardService : AccessibilityService() {
     }
 
     fun loadConfig() {
+        stockHomeAllowed = false
         val prefs = Prefs.get(this)
         keyCode = prefs.keyCode
         scanCode = prefs.scanCode
@@ -208,10 +225,12 @@ class HomeGuardService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || stockHomeAllowed) return
         val cls = event.className?.toString() ?: return
-        if (event.packageName?.toString() == stockPackage && cls in stockHome && Prefs.get(this).setupDone) openHome()
+        if (event.packageName?.toString() == stockPackage && cls in stockHome && answersHome()) openHome()
     }
+
+    private fun answersHome() = tryingHome || Prefs.get(this).setupDone
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         learner?.let { learn ->
@@ -229,7 +248,7 @@ class HomeGuardService : AccessibilityService() {
         if (event.keyCode == KeyEvent.KEYCODE_HOME && stockHome.isNotEmpty()) {
 
             if (event.action == KeyEvent.ACTION_UP && !event.isCanceled &&
-                event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout() && Prefs.get(this).setupDone
+                event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout() && answersHome()
             ) handler.postDelayed({ openHome() }, HOME_KEY_DELAY_MS)
             return false
         }

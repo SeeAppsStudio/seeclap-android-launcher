@@ -20,7 +20,7 @@ class AppsPage(private val act: HomeActivity) : FrameLayout(act), Page {
     private var x0 = 138
     private var step = 336
     private val gridY = 300
-    private val rowStep get() = th + 104
+    private val rowStep get() = th + 112
     private var scroll = 0f
     private var lastIndex = 0
     private var slide: ValueAnimator? = null
@@ -44,15 +44,14 @@ class AppsPage(private val act: HomeActivity) : FrameLayout(act), Page {
         if (hadFocus) act.holdFocus()
         content.removeAllViews()
         tiles.clear()
-        content.place(title, 96, 150)
+        content.place(title, x0, Ui.TITLE_TOP)
         val hidden = prefs.hidden
         val list = listOf(SeeClap.tilePackage(act)) + Apps.all.filter { !SeeClap.isSeeClap(it.pkg) }.map { it.pkg }
         list.forEachIndexed { k, pkg ->
             val x = x0 + (k % n) * step
             val y = gridY + (k / n) * rowStep
             val t = TileView(act, tw, th).apply {
-                this.pkg = pkg
-                Banners.get(act, pkg, Ui.px(tw * 1.12f), Ui.px(th * 1.12f)) { if (this.pkg == pkg) bitmap = it }
+                showBanner(pkg, g.lift)
                 if (SeeClap.isSeeClap(pkg) && SeeClap.installedPackage(act) == null) badge = act.getString(R.string.install)
                 alpha = if (pkg in hidden) 0.45f else 1f
                 isLongClickable = true
@@ -62,11 +61,11 @@ class AppsPage(private val act: HomeActivity) : FrameLayout(act), Page {
                 setOnFocusChangeListener { _, has -> if (has) onFocus(k) }
             }
             content.place(t, x, y, tw, th)
-            val name = act.themeLabel(22, Ui.medium, if (pkg in hidden) 0.4f else 0.82f).apply {
+            val name = act.themeLabel(24, Ui.medium, if (pkg in hidden) 0.4f else 0.82f).apply {
                 text = Apps.find(pkg)?.label ?: "SeeClap"
                 gravity = Gravity.CENTER
             }
-            content.place(name, x - 10, y + th + 22, tw + 20, -2)
+            content.place(name, x - 10, y + th + 30, tw + 20, -2)
             tiles += t
         }
         val rows = (list.size + n - 1) / n
@@ -121,7 +120,12 @@ class AppsPage(private val act: HomeActivity) : FrameLayout(act), Page {
     }
 
     override fun onShown() {
-        act.back.animateTo(blur = 1f, dim = 0.55f, bottom = 0f, left = 0f)
-        act.top.fade(scroll == 0f)
+        act.back.animateTo(blur = 1f, dim = Backdrop.PAGE_DIM, bottom = 0f, left = 0f)
+
+        slide?.cancel()
+        if (scroll != 0f) lastIndex = 0
+        scroll = 0f
+        content.translationY = 0f
+        act.top.fade(true)
     }
 }

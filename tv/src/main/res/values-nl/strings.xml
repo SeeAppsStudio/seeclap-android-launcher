@@ -33,7 +33,7 @@
     <string name="resume">Hervatten</string>
     <string name="watch">Kijken</string>
     <string name="from_start">Vanaf het begin</string>
-    <string name="minutes_left">nog %d min</string>
+    <string name="time_left">nog %s</string>
     <string name="key_red">rood</string>
     <string name="key_green">groen</string>
     <string name="key_yellow">geel</string>
@@ -88,6 +88,33 @@
     <string name="show_vpn">VPN tonen</string>
     <string name="show_vpn_desc">Een VPN-label naast de tijd als er een VPN aan staat op de tv.</string>
     <string name="vpn_on">VPN aan</string>
+    <string name="live_title">Crypto en valuta</string>
+    <string name="live_desc">Vink aan wat je volgt en het startscherm toont het linksboven. Gratis, en zonder keuze verschijnt er niets.</string>
+    <string name="live_coins">Cryptomunten</string>
+    <string name="live_coins_desc">De prijs en hoe die in 24 uur is veranderd. Elke 5 minuten bijgewerkt.</string>
+    <string name="live_rates">Valuta</string>
+    <string name="live_rates_desc">Referentiekoersen van centrale banken, over 30 dagen. Ze veranderen een paar keer per dag: dit is geen realtime.</string>
+    <string name="live_currency">Munt van de prijzen</string>
+    <string name="live_currency_desc">De munt waarin prijzen worden getoond.</string>
+    <string name="live_on_home">Tonen op het startscherm</string>
+    <string name="live_on_home_desc">Een capsule links van het menu. Druk bij ‘Home’ op Links om alles te zien.</string>
+    <string name="live_alerts">Meldingen</string>
+    <string name="live_alerts_desc" formatted="false">Een melding rechtsboven wanneer een cryptomunt die je volgt op één dag meer dan 5% beweegt.</string>
+    <string name="live_alerts_home">Op het startscherm</string>
+    <string name="live_alerts_always">Ook tijdens een film</string>
+    <string name="live_overlay_text">Zet ‘Weergeven vóór andere apps’ aan voor SeeClap Launcher voor meldingen tijdens een film. Alleen deze meldingen verschijnen, een paar seconden.</string>
+    <string name="live_sources">Waar de gegevens vandaan komen</string>
+    <string name="live_sources_desc">Van gratis diensten. Je tv vraagt alleen op wat je hebt aangevinkt.</string>
+    <string name="live_credit_coins">Cryptomunten: gegevens van CoinLore (coinlore.com)</string>
+    <string name="live_credit_rates">Valuta: Frankfurter (frankfurter.dev)</string>
+    <string name="live_choose">Kiezen wat je volgt</string>
+    <string name="live_empty">Kies wat je wilt volgen: het verschijnt hier.</string>
+    <string name="live_waiting">De gegevens komen eraan. Zie je niets, controleer dan de internetverbinding.</string>
+    <string name="live_updated">Koersen bijgewerkt: %s</string>
+    <string name="live_silent">Nu geen antwoord. We proberen het automatisch opnieuw.</string>
+    <string name="live_range">In 30 dagen: van %1$s tot %2$s</string>
+    <string name="live_day">%s in 24 uur</string>
+    <string name="live_unfollow">Niet meer volgen</string>
     <string name="update_seeclap">Bijwerken</string>
     <string name="update_on_store">Bijwerken via %s</string>
     <string name="home_style">Weergave van SeeClap</string>
@@ -211,6 +238,7 @@
     <string name="setup_home_ready">De Home-knop van de afstandsbediening opent nu SeeClap Launcher.</string>
     <string name="setup_home_try">Probeer het: druk op Home.</string>
     <string name="setup_home_role">Android vraagt welk beginscherm je wilt gebruiken: kies SeeClap Launcher.</string>
+    <string name="setup_role_steps">1.  Druk op ‘SeeClap Launcher kiezen’.\n2.  Selecteer SeeClap Launcher.\n3.  Bevestig met de knop naast ‘Annuleren’.</string>
     <string name="setup_home_guard">Op deze tv houdt Google de Home-knop. Met een Android-instelling neemt SeeClap Launcher hem over.</string>
     <string name="setup_home_steps">1.  Druk op ‘Toegankelijkheid openen’.\n2.  Kies ‘SeeClap Launcher – Home-knop’.\n3.  Zet het aan: je komt vanzelf hier terug.</string>
     <string name="setup_home_other_guard">‘%s’ heeft de Home-knop al: zet het op dezelfde pagina eerst uit.</string>
@@ -220,7 +248,7 @@
     <string name="setup_home_restricted">Als Android de instelling beperkt, bekijk dan de app-info van SeeClap Launcher of kies Later.</string>
     <string name="open_overlay">Instelling openen</string>
     <string name="setup_watch_steps">1.  Druk op ‘Instelling openen’.\n2.  Kies SeeClap Launcher en zet het aan.\n3.  Kom hier terug met Terug.</string>
-    <string name="watch_text">Op deze tv houdt Google de Home-knop. Zet ‘Weergeven vóór andere apps’ aan voor SeeClap Launcher om hier terug te komen. Er verschijnt niets boven je apps: het gaat alleen weer open als je op Home drukt.</string>
+    <string name="watch_text">Op deze tv houdt Google de Home-knop. Zet ‘Weergeven vóór andere apps’ aan voor SeeClap Launcher om hier terug te komen. Zonder jouw toestemming verschijnt er niets boven je apps: het gaat alleen weer open als je op Home drukt.</string>
     <string name="setup_remote_title">Een knop voor SeeClap</string>
     <string name="setup_remote_text">Druk op de knop van de afstandsbediening die SeeClap moet openen, bijvoorbeeld YouTube of Netflix. Lang indrukken opent nog steeds de oorspronkelijke app.</string>
     <string name="setup_remote_streamer">Afstandsbediening van de Google TV Streamer: de sterknop kun je ook in de tv-instellingen instellen.</string>
@@ -229,4 +257,5 @@
     <string name="setup_clean_text">SeeClap Launcher kan caches legen en stoppen wat voor niets draait. Er wordt niets verwijderd zonder jouw toestemming.</string>
     <string name="setup_done_title">Klaar</string>
     <string name="setup_done_text">Druk op elk moment op Home om hier terug te komen.</string>
+    <string name="setup_done_no_home">Open SeeClap Launcher in je lijst met apps om hier terug te komen. Je kunt de Home-knop op elk moment aanzetten via Instellingen › Home-knop.</string>
 </resources>

@@ -51,7 +51,8 @@ internal class ProgramShelf(
     companion object {
 
         const val TOP = 128
-        private const val MARGIN = 93
+
+        private const val MARGIN = 90
 
         private const val GAP = 53
         private const val CARD_TOP = 197 - TOP
@@ -148,7 +149,8 @@ internal class ProgramShelf(
             val end = if (next != null) cards[next].designLeft - GAP else
                 maxOf(cards.last().let { it.designLeft + it.designWidth }, start + 1920 - 2 * MARGIN)
             heading.maxWidth = Ui.px(end - start)
-            heading.moveTo(start, 0)
+
+            heading.translationX = Ui.pxf(start)
         }
     }
 
@@ -168,7 +170,8 @@ internal class ProgramShelf(
         scrollTo(scroll.coerceAtMost((end + margin - width).coerceAtLeast(0)), 0)
         for ((first, label) in headings) {
             val anchor = Ui.px(cards[first].designLeft)
-            label.translationX = (scrollX + margin - anchor).coerceIn(0, (label.maxWidth - label.measuredWidth).coerceAtLeast(0)).toFloat()
+            val pinned = (scrollX + margin - anchor).coerceIn(0, (label.maxWidth - label.measuredWidth).coerceAtLeast(0))
+            label.translationX = (anchor + pinned).toFloat()
         }
         loadNextThumbnail()
     }

@@ -8,7 +8,8 @@
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <!-- Le bouton Accueil sans accessibilité (HomeWatch) : la personne accorde « Superposer aux autres
-         applications » ; un petit service écoute l'appui sur Accueil, y compris après un redémarrage. -->
+         applications » ; un petit service écoute l'appui sur Accueil, y compris après un redémarrage. Le même accord
+         et le même service portent les alertes de cryptomonnaies pendant un film, si la personne les choisit. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -27,7 +28,7 @@
             android:process=":watch">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Reopens this TV home screen when the remote's Home button is pressed" />
+                android:value="Reopens this TV home screen when the remote's Home button is pressed, and shows the price alerts the person asked for" />
         </service>
 
         <receiver

@@ -52,13 +52,14 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
         clipChildren = false
         header.addView(crumb)
         header.addView(title, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.px(6) })
-        place(header, 96, 112)
-        place(preview, 96, 300, 800, 450)
-        place(descTitle, 96, 786, 800, -2)
-        place(descText, 96, 834, 800, -2)
+
+        place(header, 90, Ui.TITLE_TOP - 32)
+        place(preview, 90, 300, 800, 450)
+        place(descTitle, 90, 786, 800, -2)
+        place(descText, 90, 834, 800, -2)
         viewport.clipChildren = false
         viewport.addView(column, LayoutParams(-1, -2))
-        place(viewport, 980, 300, 844, 760)
+        place(viewport, 986, 300, 844, 760)
         push(rootScreen())
     }
 
@@ -69,6 +70,7 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
         listOfNotNull(
             Line("appearance", s(R.string.appearance), s(R.string.appearance_desc), true, { themeLabel(prefs.theme) }) { push(appearanceScreen()) },
             Line("favorites", s(R.string.favorites), s(R.string.favorites_desc), true, { "${Apps.favorites(act).size} / ${prefs.favCount}" }) { push(favoritesScreen()) },
+            Line("live", s(R.string.live_title), s(R.string.live_desc), true, { prefs.liveCount.let { if (it == 0) s(R.string.no) else it.toString() } }) { push(liveScreen()) },
 
             Line("remote", s(R.string.remote), s(R.string.remote_desc), true, { keyValue() }) { push(remoteScreen()) }.takeUnless { HomeWatch.available },
             Line("home", s(R.string.home_button), s(R.string.home_button_desc), true, { homeValue() }) { push(homeScreen()) },
@@ -92,7 +94,6 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
             add(styleLine())
             add(Line("size", s(R.string.fav_size), s(R.string.fav_size_desc), false, { s(if (prefs.favCount == 5) R.string.fav_size_5 else R.string.fav_size_6) }) {
                 prefs.favCount = if (prefs.favCount == 5) 6 else 5
-                prefs.favorites = prefs.favorites.take(prefs.favCount - 1)
                 Banners.clear()
                 act.rebuildAll()
                 refresh()
@@ -129,6 +130,83 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
         items
     }
 
+    private fun liveScreen() = Screen("live", s(R.string.live_title), s(R.string.tab_settings)) {
+        buildList {
+            add(Line("coin", s(R.string.live_coins), s(R.string.live_coins_desc), true, { count(prefs.liveCoins) }) { push(coinsScreen()) })
+            add(Line("exchange", s(R.string.live_rates), s(R.string.live_rates_desc), true, { count(prefs.liveRates) }) { push(ratesScreen()) })
+            add(Line("size", s(R.string.live_currency), s(R.string.live_currency_desc), true, { prefs.liveCurrency }) { line ->
+                choose(line, LiveFormats.PICKS.filter { !it.startsWith("XA") }, prefs.liveCurrency, LiveText::currencyName) {
+                    prefs.liveCurrency = it
+                    act.onLiveChoice()
+                    refresh()
+                }
+            })
+            add(Section(s(R.string.section_home)))
+            add(Line("eye", s(R.string.live_on_home), s(R.string.live_on_home_desc), false, { yes(prefs.liveOnHome) }) {
+                prefs.liveOnHome = !prefs.liveOnHome
+                act.onLiveChoice()
+                refresh()
+            })
+            add(Line("bell", s(R.string.live_alerts), s(R.string.live_alerts_desc), true, { alertsLabel(alertsNow()) }) { line ->
+                val choices = listOfNotNull(Prefs.ALERTS_OFF, Prefs.ALERTS_HOME, Prefs.ALERTS_ALWAYS.takeIf { HomeWatch.available })
+                choose(line, choices, alertsNow(), ::alertsLabel) {
+                    prefs.liveAlerts = it
+                    act.onLiveChoice()
+                    if (it == Prefs.ALERTS_ALWAYS && !HomeWatch.allowed(act)) act.requestOverlay(R.string.live_alerts, R.string.live_overlay_text)
+                }
+            })
+            add(Line("info", s(R.string.live_sources), s(R.string.live_sources_desc), true) {
+                Sheet(act, s(R.string.live_sources), s(R.string.live_credit_coins) + "\n" + s(R.string.live_credit_rates)).apply { row(null, s(R.string.ok)) { close() } }.show()
+            })
+        }
+    }
+
+    private fun count(chosen: Collection<String>) = if (chosen.isEmpty()) "" else chosen.size.toString()
+
+    private fun alertsNow() = if (prefs.liveAlerts == Prefs.ALERTS_ALWAYS && !HomeWatch.allowed(act)) Prefs.ALERTS_HOME else prefs.liveAlerts
+
+    private fun alertsLabel(mode: String): String = s(when (mode) {
+        Prefs.ALERTS_OFF -> R.string.no
+        Prefs.ALERTS_ALWAYS -> R.string.live_alerts_always
+        else -> R.string.live_alerts_home
+    })
+
+    private fun tick(label: String, desc: String, on: () -> Boolean, toggle: () -> Unit) = Line(null, label, desc, false, { if (on()) "✓" else "" }) { line ->
+        toggle()
+        line.view?.valueView?.text = line.value()
+        act.onLiveChoice()
+    }
+
+    private fun <T : Collection<String>> flip(id: String, now: T) = if (id in now) now - id else now + id
+
+    private fun coinsScreen() = Screen("coins", s(R.string.live_coins), s(R.string.live_title)) {
+        val order = LiveFormats.COINS.map { it.first }
+        LiveFormats.COINS.map { (id, code, name) ->
+            tick(if (name == code) name else "$name · $code", s(R.string.live_coins_desc), { id in prefs.liveCoins }) {
+                prefs.liveCoins = flip(id, prefs.liveCoins).sortedBy { order.indexOf(it) }
+            }
+        }
+    }
+
+    private fun ratesScreen() = Screen("rates", s(R.string.live_rates), s(R.string.live_title)) {
+        (LiveFormats.PICKS - prefs.liveCurrency).map { code ->
+            tick(LiveText.currencyName(code), s(R.string.live_rates_desc), { code in prefs.liveRates }) {
+                prefs.liveRates = flip(code, prefs.liveRates).sortedBy { LiveFormats.PICKS.indexOf(it) }
+            }
+        }
+    }
+
+    fun openLive() {
+        while (stack.size > 1) stack.removeAt(stack.size - 1)
+        push(liveScreen())
+    }
+
+    fun onLiveData() {
+        val id = stack.lastOrNull()?.id ?: return
+        preview.invalidate()
+        if (id == "root" || id == "live") lines.forEach { it.view?.valueView?.text = it.value() }
+    }
+
     private fun remoteScreen() = Screen("remote", s(R.string.remote), s(R.string.tab_settings)) {
         val items = arrayListOf<Item>(
             Line("remote", s(R.string.key_for_seeclap), s(R.string.key_for_seeclap_desc), true, { keyValue() }) { learnKey() },
@@ -153,7 +231,7 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
 
     private fun homeScreen() = Screen("home", s(R.string.home_button), s(R.string.tab_settings)) {
         val items = arrayListOf<Item>(
-            Line("home", s(R.string.home_status), s(R.string.home_status_desc), true, { homeValue() }) { activateHome() },
+            Line("home", s(R.string.home_status), s(if (HomeButton.ready(act)) R.string.setup_home_ready else R.string.home_status_desc), true, { homeValue() }) { activateHome() },
         )
         if (BuildConfig.SITE && BuildConfig.A11Y_GUARD && !HomeButton.isDefault(act) && !HomeButton.guardEnabled(act)) {
             items += Line("bolt", s(R.string.home_by_debug), s(R.string.home_by_debug_desc), true) {
@@ -197,7 +275,7 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
             val fromPlay = SeeClap.installerOf(act, installed) == SeeClap.PLAY_STORE
             when {
                 fromPlay -> items += Line("update", s(R.string.updates), s(R.string.updates_play_desc), true, { s(R.string.by_google_play) }) { SeeClap.openStore(act) }
-                BuildConfig.SITE && installed == SeeClap.PKG -> items += Line("update", s(R.string.updates), s(R.string.updates_site_desc), false, { installValue() }) {
+                BuildConfig.SITE && installed == SeeClap.PKG -> items += Line("update", s(R.string.updates), s(R.string.updates_site_desc), false, { updateValue(SeeClap.PKG) }) {
                     Installer.updateSeeClap(act, auto = false)
                 }
                 else -> items += Line("update", s(R.string.updates), s(R.string.updates_store_desc), true) { SeeClap.openStore(act) }
@@ -220,7 +298,7 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
         val items = arrayListOf<Item>(
             Line("info", s(R.string.version), s(R.string.version_desc), false, { BuildConfig.VERSION_NAME + if (BuildConfig.SITE) " · site" else "" }) {},
         )
-        if (BuildConfig.SITE) items += Line("update", s(R.string.home_update), s(R.string.home_update_desc), false, { selfUpdateValue() }) {
+        if (BuildConfig.SITE) items += Line("update", s(R.string.home_update), s(R.string.home_update_desc), false, { updateValue(act.packageName) }) {
             Installer.updateSelf(act, install = true)
         }
         items += Line("shield", s(R.string.licence), s(R.string.licence_desc), true, { s(R.string.licence_value) }) {
@@ -256,7 +334,7 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
 
     private fun installValue() = stateText(Installer.state(SeeClap.PKG)) ?: s(R.string.not_installed)
 
-    private fun selfUpdateValue() = stateText(Installer.state(act.packageName)) ?: s(R.string.check_now)
+    private fun updateValue(pkg: String) = stateText(Installer.state(pkg)) ?: s(R.string.check_now)
 
     private fun choose(line: Line, choices: List<String>, selected: String, label: (String) -> String, pick: (String) -> Unit) {
         val sheet = Sheet(act, line.label)
@@ -290,7 +368,7 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
     private fun activateHome() {
         when {
             HomeButton.isDefault(act) -> act.toast(s(R.string.home_default))
-            HomeButton.canAskRole(act) -> if (!HomeButton.askRole(act, 41)) HomeButton.openHomeSettings(act)
+            HomeButton.canAskRole(act) -> if (!HomeButton.choose(act, 41)) act.toast(s(R.string.cannot_open))
             else -> act.requestGuard()
         }
     }
@@ -301,7 +379,7 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
         if (Apps.all.none { it.pkg !in favs && !SeeClap.isSeeClap(it.pkg) }) sheet.row(null, s(R.string.ok)) { sheet.close() }
         Apps.all.filter { it.pkg !in favs && !SeeClap.isSeeClap(it.pkg) }.forEach { app ->
             sheet.row(null, app.label) {
-                prefs.favorites = prefs.favorites + app.pkg
+                Apps.favoriteList(act).with(app.pkg)?.let { prefs.favorites = it }
                 prefs.hidden = prefs.hidden - app.pkg
                 sheet.close()
                 act.rebuildAll()
@@ -370,7 +448,7 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
     fun refresh() {
         if (stack.isEmpty()) return
         val idx = rows.indexOfFirst { it.hasFocus() }
-        render(focusIndex = max(0, idx), focus = idx >= 0)
+        render(focusIndex = max(0, idx), focus = idx >= 0, label = lines.getOrNull(idx)?.label, at = scroll)
     }
 
     fun applyColors() {
@@ -386,7 +464,7 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
         syncWallpaper()
     }
 
-    private fun render(focusIndex: Int, focus: Boolean) {
+    private fun render(focusIndex: Int, focus: Boolean, label: String? = null, at: Int = 0) {
         val screen = stack.last()
         crumb.text = screen.crumb ?: ""
         crumb.visibility = if (screen.crumb == null) View.INVISIBLE else View.VISIBLE
@@ -409,17 +487,19 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
                 r.setOnClickListener { item.onClick(item) }
                 r.setOnFocusChangeListener { v, has -> if (has) onRowFocus(item, v) }
                 item.view = r
-                column.addView(r, LinearLayout.LayoutParams(-1, Ui.px(82)).apply { topMargin = Ui.px(if (rows.isEmpty()) 0 else 8) })
+                column.addView(r, LinearLayout.LayoutParams(-1, Ui.px(RowView.HEIGHT)).apply { topMargin = Ui.px(if (rows.isEmpty()) 0 else RowView.GAP) })
                 rows += r
                 lines += item
             }
         }
         column.animate().cancel()
-        scroll = 0
-        column.translationY = 0f
+        scroll = at
+        column.translationY = -at.toFloat()
+        fadeMenu()
         preview.favs = Apps.favorites(act)
         syncWallpaper()
-        if (focus) rows.getOrNull(focusIndex.coerceIn(0, max(0, rows.size - 1)))?.requestFocus()
+        val same = lines.indexOfFirst { it.label == label }
+        if (focus) rows.getOrNull((if (same >= 0) same else focusIndex).coerceIn(0, max(0, rows.size - 1)))?.requestFocus()
         else lines.firstOrNull()?.let { describe(it) }
     }
 
@@ -438,10 +518,15 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
         val top = v.top
         val bottom = v.bottom
         val oldScroll = scroll
+
+        scroll = scroll.coerceAtMost(max(0, rows.last().bottom - visible + Ui.px(10)))
         if (bottom - scroll > visible) scroll = bottom - visible + Ui.px(10)
         if (top < scroll) scroll = max(0, top - Ui.px(10))
         if (oldScroll != scroll) column.animate().translationY(-scroll.toFloat()).setInterpolator(Ui.ease).setDuration(Ui.ms(220)).start()
+        fadeMenu()
     }
+
+    private fun fadeMenu() { if (act.current == 2) act.top.fade(scroll == 0) }
 
     private fun describe(line: Line) {
         descTitle.text = line.label
@@ -459,6 +544,8 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
 
     override fun entry(): View? = rows.firstOrNull()
 
+    fun focusRestart() { (lines.firstOrNull { it.icon == "restart" }?.view ?: entry())?.requestFocus() }
+
     override fun route(focused: View, direction: Int): View? {
         val i = rows.indexOf(focused)
         if (i < 0) return null
@@ -473,11 +560,13 @@ class SettingsPage(private val act: HomeActivity) : FrameLayout(act), Page {
 
     override fun back(): Boolean = pop()
 
+
     override fun rebuild() = refresh()
 
     override fun onShown() {
         act.back.animateTo(blur = 1f, dim = 0.62f, bottom = 0f, left = 0f)
-        act.top.fade(true)
+
+        scroll = 0
         refresh()
     }
 }
@@ -534,14 +623,19 @@ class PreviewView(context: Context) : View(context) {
             p.shader = sh
             canvas.drawPath(path, p)
         }
-        p.shader = GlassView.tint(band.top, band.bottom)
-        p.alpha = GlassView.bandTintAlpha(1f)
+        if (Ui.isDay) {
+            p.shader = GlassView.cream(band.top, band.bottom)
+            p.alpha = (255 * GlassView.creamAlpha(1f)).toInt()
+        } else {
+            p.shader = null
+            p.color = Ui.white(GlassView.lift / 255f)
+        }
         canvas.drawPath(path, p)
         p.alpha = 255
         p.shader = null
         favs.forEachIndexed { i, pkg ->
             val x = band.left + g.favX(i, favs.size) * k
-            val y = band.top + g.pad * k
+            val y = band.top + g.padY * k
             val rect = RectF(x, y, x + tw * k, y + th * k)
             val b = banners[pkg]
             if (b != null) {
@@ -562,7 +656,12 @@ class PreviewView(context: Context) : View(context) {
         p.color = Ui.ink(0.16f)
         fun box(l: Int, t: Int, r: Int, b: Int, radius: Float) =
             canvas.drawPath(Squircle.into(path, l * k, t * k, r * k, b * k, radius * k), p)
-        if (Prefs.get(context).homeStyle == Prefs.STYLE_ROW) {
+        val prefs = Prefs.get(context)
+
+        box(698, 44, 1222, 116, 36f)
+        box(1748, 52, 1870, 108, 28f)
+        if (prefs.liveOnHome && prefs.liveCount > 0) box(50, 52, 380, 108, 28f)
+        if (prefs.homeStyle == Prefs.STYLE_ROW) {
 
             box(93, 140, 353, 176, 18f)
             for (i in 0 until 5) {
@@ -570,7 +669,7 @@ class PreviewView(context: Context) : View(context) {
                 box(left, 197, left + 297, 197 + 446, 44f)
             }
         } else {
-            val x0 = g.bandLeft + g.pad
+            val x0 = g.x0
             box(x0, g.bandTop - 330, x0 + 520, g.bandTop - 250, 16f)
             box(x0, g.bandTop - 226, x0 + 340, g.bandTop - 202, 12f)
             val y = (g.bandTop - 38) * k
@@ -599,7 +698,7 @@ class DeepClean(private val act: HomeActivity) {
         }
         wait.row(null, s(R.string.cancel)) { wait.close() }
         wait.show()
-        Bg.run {
+        Bg.slow {
             val result = runCatching {
                 LocalAdb.connect(act, socket) {
                     Bg.main.post { if (waiting()) wait.message(s(R.string.deep_allow_on_tv)) }
@@ -616,7 +715,7 @@ class DeepClean(private val act: HomeActivity) {
                 if (adb == null) {
                     socket.close()
                     help(result.exceptionOrNull() is LocalAdb.NeedsPairing) { connect(keepOpen, then) }
-                } else Bg.run {
+                } else Bg.slow {
                     try {
                         then(adb)
                     } catch (e: Exception) {
@@ -669,7 +768,7 @@ class DeepClean(private val act: HomeActivity) {
                 val running = Sheet(act, s(R.string.deep_clean), s(R.string.deep_running))
                 running.row(null, s(R.string.please_wait)) {}
                 running.show()
-                Bg.run {
+                Bg.slow {
                     val result = runCatching { Cleaner.deepClean(act, adb, Cleaner.Plan(caches, telemetry, faster, chosen.toList())) }.getOrNull()
                     adb.close()
                     Bg.main.post {

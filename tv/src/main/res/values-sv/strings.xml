@@ -33,7 +33,7 @@
     <string name="resume">Fortsätt</string>
     <string name="watch">Titta</string>
     <string name="from_start">Från början</string>
-    <string name="minutes_left">%d min kvar</string>
+    <string name="time_left">%s kvar</string>
     <string name="key_red">röd</string>
     <string name="key_green">grön</string>
     <string name="key_yellow">gul</string>
@@ -88,6 +88,33 @@
     <string name="show_vpn">Visa VPN</string>
     <string name="show_vpn_desc">En VPN-etikett bredvid klockan när en VPN är på i tv:n.</string>
     <string name="vpn_on">VPN på</string>
+    <string name="live_title">Krypto och valutor</string>
+    <string name="live_desc">Bocka i det du följer så visar hemskärmen det uppe till vänster. Gratis, och inget visas förrän du bockat i något.</string>
+    <string name="live_coins">Kryptovalutor</string>
+    <string name="live_coins_desc">Priset och hur det ändrats på 24 timmar. Uppdateras var 5:e minut.</string>
+    <string name="live_rates">Valutor</string>
+    <string name="live_rates_desc">Centralbankernas referenskurser över 30 dagar. De ändras några gånger om dagen: inte i realtid.</string>
+    <string name="live_currency">Valuta för priser</string>
+    <string name="live_currency_desc">Valutan som priserna visas i.</string>
+    <string name="live_on_home">Visa på hemskärmen</string>
+    <string name="live_on_home_desc">En kapsel till vänster om menyn. Tryck på Vänster från ”Hem” för att se allt.</string>
+    <string name="live_alerts">Aviseringar</string>
+    <string name="live_alerts_desc" formatted="false">Ett meddelande uppe till höger när en kryptovaluta du följer rör sig mer än 5 % på en dag.</string>
+    <string name="live_alerts_home">På hemskärmen</string>
+    <string name="live_alerts_always">Även under en film</string>
+    <string name="live_overlay_text">Slå på ”Visa ovanpå andra appar” för SeeClap Launcher för att få aviseringar under en film. Bara de visas, i några sekunder.</string>
+    <string name="live_sources">Var uppgifterna kommer ifrån</string>
+    <string name="live_sources_desc">Från gratistjänster. Din tv frågar bara efter det du bockat i.</string>
+    <string name="live_credit_coins">Kryptovalutor: data från CoinLore (coinlore.com)</string>
+    <string name="live_credit_rates">Valutor: Frankfurter (frankfurter.dev)</string>
+    <string name="live_choose">Välj vad du följer</string>
+    <string name="live_empty">Välj vad du vill följa: det visas här.</string>
+    <string name="live_waiting">Uppgifterna är på väg. Kontrollera internetanslutningen om inget visas.</string>
+    <string name="live_updated">Kurser uppdaterade: %s</string>
+    <string name="live_silent">Inget svar just nu. Ett nytt försök görs automatiskt.</string>
+    <string name="live_range">På 30 dagar: från %1$s till %2$s</string>
+    <string name="live_day">%s på 24 timmar</string>
+    <string name="live_unfollow">Sluta följa</string>
     <string name="update_seeclap">Uppdatera</string>
     <string name="update_on_store">Uppdatera via %s</string>
     <string name="home_style">Visning av SeeClap</string>
@@ -211,6 +238,7 @@
     <string name="setup_home_ready">Fjärrkontrollens hemknapp öppnar nu SeeClap Launcher.</string>
     <string name="setup_home_try">Prova: tryck på Hem.</string>
     <string name="setup_home_role">Android frågar vilken hemskärm du vill använda: välj SeeClap Launcher.</string>
+    <string name="setup_role_steps">1.  Tryck på ”Välj SeeClap Launcher”.\n2.  Markera SeeClap Launcher.\n3.  Bekräfta med knappen bredvid ”Avbryt”.</string>
     <string name="setup_home_guard">På den här tv:n behåller Google hemknappen. En Android-inställning låter SeeClap Launcher ta tillbaka den.</string>
     <string name="setup_home_steps">1.  Tryck på ”Öppna Tillgänglighet”.\n2.  Välj ”SeeClap Launcher – hemknappen”.\n3.  Slå på det: du kommer tillbaka hit av dig själv.</string>
     <string name="setup_home_other_guard">”%s” har redan hemknappen: stäng av det först på samma sida.</string>
@@ -220,7 +248,7 @@
     <string name="setup_home_restricted">Om Android begränsar inställningen kan du öppna appinformationen för SeeClap Launcher eller välja Senare.</string>
     <string name="open_overlay">Öppna inställningen</string>
     <string name="setup_watch_steps">1.  Tryck på ”Öppna inställningen”.\n2.  Välj SeeClap Launcher och slå på det.\n3.  Kom tillbaka hit med Tillbaka.</string>
-    <string name="watch_text">På den här tv:n behåller Google hemknappen. Slå på ”Visa ovanpå andra appar” för SeeClap Launcher för att komma tillbaka hit. Inget visas ovanpå dina appar: den öppnas bara igen när du trycker på hemknappen.</string>
+    <string name="watch_text">På den här tv:n behåller Google hemknappen. Slå på ”Visa ovanpå andra appar” för SeeClap Launcher för att komma tillbaka hit. Utan ditt godkännande visas inget ovanpå dina appar: den öppnas bara igen när du trycker på hemknappen.</string>
     <string name="setup_remote_title">En knapp för SeeClap</string>
     <string name="setup_remote_text">Tryck på fjärrkontrollens knapp som ska öppna SeeClap, till exempel YouTube eller Netflix. Ett långt tryck öppnar fortfarande den ursprungliga appen.</string>
     <string name="setup_remote_streamer">Fjärrkontrollen till Google TV Streamer: stjärnknappen kan också ställas in i tv:ns inställningar.</string>
@@ -229,4 +257,5 @@
     <string name="setup_clean_text">SeeClap Launcher kan tömma cache och stoppa det som körs i onödan. Inget tas bort utan ditt medgivande.</string>
     <string name="setup_done_title">Allt klart</string>
     <string name="setup_done_text">Tryck på Hem när som helst för att komma tillbaka hit.</string>
+    <string name="setup_done_no_home">Öppna SeeClap Launcher i listan över dina appar för att komma tillbaka hit. Du kan slå på hemknappen när som helst under Inställningar › Hemknappen.</string>
 </resources>

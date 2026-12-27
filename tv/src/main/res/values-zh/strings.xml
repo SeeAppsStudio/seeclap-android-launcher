@@ -33,7 +33,7 @@
     <string name="resume">继续播放</string>
     <string name="watch">观看</string>
     <string name="from_start">从头开始</string>
-    <string name="minutes_left">剩余 %d 分钟</string>
+    <string name="time_left">剩余 %s</string>
     <string name="key_red">红色</string>
     <string name="key_green">绿色</string>
     <string name="key_yellow">黄色</string>
@@ -88,6 +88,33 @@
     <string name="show_vpn">显示 VPN</string>
     <string name="show_vpn_desc">电视开启 VPN 时，在时间旁显示 VPN 标记。</string>
     <string name="vpn_on">VPN 已开启</string>
+    <string name="live_title">加密货币与外汇</string>
+    <string name="live_desc">勾选你关注的内容，主页会在左上角显示。免费；不勾选就不显示任何内容。</string>
+    <string name="live_coins">加密货币</string>
+    <string name="live_coins_desc">价格及其 24 小时变化。每 5 分钟更新一次。</string>
+    <string name="live_rates">外汇</string>
+    <string name="live_rates_desc">各国央行 30 天的参考汇率。每天只更新几次，并非实时行情。</string>
+    <string name="live_currency">价格货币</string>
+    <string name="live_currency_desc">显示价格所用的货币。</string>
+    <string name="live_on_home">在主页显示</string>
+    <string name="live_on_home_desc">菜单左侧的一个胶囊。在“主页”按左键即可查看全部。</string>
+    <string name="live_alerts">提醒我</string>
+    <string name="live_alerts_desc" formatted="false">你关注的加密货币一天内波动超过 5% 时，右上角会出现提示。</string>
+    <string name="live_alerts_home">仅在主页</string>
+    <string name="live_alerts_always">看电影时也提醒</string>
+    <string name="live_overlay_text">要在看电影时提醒你，请为 SeeClap Launcher 开启“显示在其他应用的上层”。只会显示这些提示，持续几秒钟。</string>
+    <string name="live_sources">数据来源</string>
+    <string name="live_sources_desc">来自免费服务。你的电视只会向它们请求你勾选的内容。</string>
+    <string name="live_credit_coins">加密货币：数据由 CoinLore 提供 (coinlore.com)</string>
+    <string name="live_credit_rates">外汇：Frankfurter (frankfurter.dev)</string>
+    <string name="live_choose">选择关注内容</string>
+    <string name="live_empty">选择你想关注的内容，它们会显示在这里。</string>
+    <string name="live_waiting">数据正在加载。如果没有显示，请检查网络连接。</string>
+    <string name="live_updated">行情更新时间：%s</string>
+    <string name="live_silent">暂时没有响应，稍后会自动重试。</string>
+    <string name="live_range">30 天内：%1$s 至 %2$s</string>
+    <string name="live_day">24 小时 %s</string>
+    <string name="live_unfollow">取消关注</string>
     <string name="update_seeclap">更新</string>
     <string name="update_on_store">在 %s 中更新</string>
     <string name="home_style">SeeClap 显示方式</string>
@@ -211,6 +238,7 @@
     <string name="setup_home_ready">遥控器的主页按钮现在会打开 SeeClap Launcher。</string>
     <string name="setup_home_try">试试看：按主页键。</string>
     <string name="setup_home_role">Android 会询问使用哪个主屏幕：请选择 SeeClap Launcher。</string>
+    <string name="setup_role_steps">1.  按“选择 SeeClap Launcher”。\n2.  选中 SeeClap Launcher。\n3.  用“取消”旁边的按钮确认。</string>
     <string name="setup_home_guard">在这台电视上，主页按钮由 Google 保留。通过一项 Android 设置，SeeClap Launcher 可以接管它。</string>
     <string name="setup_home_steps">1.  按“打开无障碍”。\n2.  选择“SeeClap Launcher – 主页按钮”。\n3.  将其开启：会自动回到这里。</string>
     <string name="setup_home_other_guard">“%s”已在接管主页按钮：请先在同一页面将其关闭。</string>
@@ -220,7 +248,7 @@
     <string name="setup_home_restricted">如果 Android 限制了此设置，请查看 SeeClap Launcher 的应用信息，或选择稍后。</string>
     <string name="open_overlay">打开设置</string>
     <string name="setup_watch_steps">1.  按“打开设置”。\n2.  选择 SeeClap Launcher 并开启。\n3.  按返回键回到这里。</string>
-    <string name="watch_text">在这台电视上，主页按钮由 Google 保留。要回到这里，请为 SeeClap Launcher 开启“显示在其他应用的上层”。它不会在你的应用上显示任何内容，只会在你按主页按钮时重新打开。</string>
+    <string name="watch_text">在这台电视上，主页按钮由 Google 保留。要回到这里，请为 SeeClap Launcher 开启“显示在其他应用的上层”。未经你同意，它不会在你的应用上显示任何内容，只会在你按主页按钮时重新打开。</string>
     <string name="setup_remote_title">SeeClap 专用按钮</string>
     <string name="setup_remote_text">按下应打开 SeeClap 的遥控器按钮，例如 YouTube 或 Netflix。长按仍会打开原来的应用。</string>
     <string name="setup_remote_streamer">Google TV Streamer 遥控器：星形按钮也可以在电视设置中配置。</string>
@@ -229,4 +257,5 @@
     <string name="setup_clean_text">SeeClap Launcher 可以清空缓存并停止无用的后台运行。未经你同意，不会删除任何内容。</string>
     <string name="setup_done_title">一切就绪</string>
     <string name="setup_done_text">随时按主页键即可回到这里。</string>
+    <string name="setup_done_no_home">要回到这里，请在应用列表中打开 SeeClap Launcher。你可以随时在“设置 › 主页按钮”中启用主页按钮。</string>
 </resources>

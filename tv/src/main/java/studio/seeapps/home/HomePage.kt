@@ -4,6 +4,9 @@ import android.animation.ValueAnimator
 import android.database.ContentObserver
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -12,6 +15,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -40,17 +44,13 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
     private var n = 5
     private var tw = 300
     private var th = 169
-    private var gap = 36
-    private var pad = 40
-    private var bw = 0
-    private var bh = 0
-    private var bandLeft = 0
+    private var step = 336
+    private var x0 = 90
     private var bandTop = 0
-    private var favLeft: (Int) -> Int = { pad + it * step }
-    private val x0 get() = bandLeft + pad
-    private val step get() = tw + gap
-    private val rowStep get() = th + 91
-    private val allTop = 150
+
+    private val rowStep get() = th + 110
+
+    private val allTop = 60
     private var gridY = 0
     private val lift get() = bandTop - allTop
 
@@ -60,9 +60,11 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
     private var band: GlassView? = null
     private val favTiles = ArrayList<TileView>()
     private val gridTiles = ArrayList<TileView>()
-    private val gridName = act.themeLabel(24, Ui.semibold).apply { gravity = Gravity.CENTER; alpha = 0f }
+    private val gridName = act.label(28, Ui.medium).apply { gravity = Gravity.CENTER; alpha = 0f }
 
     private val info = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; alpha = 0f; visibility = View.INVISIBLE }
+
+    private val infoTexts = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
 
     private val infoBanner = TileView(act, 84, 47).apply { isFocusable = false; isClickable = false }
     private val infoKind = act.label(22, Ui.semibold, Ui.white(0.85f))
@@ -82,8 +84,9 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
     private val infoButtons = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
 
     private val logoCache = android.util.LruCache<String, Bitmap>(8)
-    private val btnPlay = Pill(act, tab = false)
-    private val btnRestart = Pill(act, tab = false)
+
+    private val btnPlay = Pill(act, tab = false).apply { tone = 1f }
+    private val btnRestart = Pill(act, tab = false).apply { tone = 1f }
     private val dots = DotsView(act)
     private val shelf = ProgramShelf(act, ::openProgram) { entry()?.requestFocus() }
 
@@ -95,7 +98,11 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
     private var heroPkg = ""
     private var scroll = 0f
     private var slide: ValueAnimator? = null
-    private val ticker = Runnable { advance(1) }
+
+    private val ticker = Runnable {
+        act.top.live.next()
+        if (current() != null && heroes.size > 1) advance(1) else restartTicker()
+    }
 
     init {
         clipChildren = false
@@ -113,15 +120,18 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
         head.addView(infoKind, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.px(14) })
 
         info.gravity = Gravity.BOTTOM
-        info.addView(head)
-        info.addView(infoLogo, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.px(18) })
-        info.addView(infoTitle, LinearLayout.LayoutParams(Ui.px(1100), -2).apply { topMargin = Ui.px(18) })
+        infoTexts.addView(head)
+        infoTexts.addView(infoLogo, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.px(18) })
+        infoTexts.addView(infoTitle, LinearLayout.LayoutParams(Ui.px(1100), -2).apply { topMargin = Ui.px(18) })
         val meta = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         meta.addView(infoMeta)
         meta.addView(infoProgress, LinearLayout.LayoutParams(Ui.px(220), Ui.px(6)).apply { leftMargin = Ui.px(18) })
         meta.addView(infoLeft, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.px(18) })
-        info.addView(meta, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.px(18) })
-        info.addView(infoOverview, LinearLayout.LayoutParams(Ui.px(900), -2).apply { topMargin = Ui.px(16) })
+        infoTexts.addView(meta, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.px(18) })
+        infoTexts.addView(infoOverview, LinearLayout.LayoutParams(Ui.px(800), -2).apply { topMargin = Ui.px(16) })
+
+        for (text in listOf(infoKind, infoTitle, infoMeta, infoLeft, infoOverview)) text.setShadowLayer(Ui.pxf(12), 0f, Ui.pxf(1), Ui.black(0.4f))
+        info.addView(infoTexts, LinearLayout.LayoutParams(-2, -2))
         infoButtons.addView(btnPlay, LinearLayout.LayoutParams(-2, Ui.px(72)))
         infoButtons.addView(btnRestart, LinearLayout.LayoutParams(-2, Ui.px(72)).apply { leftMargin = Ui.px(18) })
         info.clipChildren = false
@@ -139,20 +149,17 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
 
     override fun rebuild() {
         val focusedPkg = (findFocus() as? TileView)?.pkg
+        val focusedAt = gridTiles.indexOf(findFocus())
         val focusedShelf = shelf.hasFocus()
+        val focusedButton = findFocus()?.takeIf { it === btnPlay || it === btnRestart }
         val g = Grid(prefs.favCount)
         n = g.n
         tw = g.tw
         th = g.th
-        gap = g.gap
-        pad = g.pad
-        val favs = Apps.favorites(act)
-
-        bw = g.bw
-        bh = g.bh
-        bandLeft = g.bandLeft
+        step = g.step
+        x0 = g.x0
         bandTop = g.bandTop
-        favLeft = { i -> g.favX(i, favs.size) }
+        val favs = Apps.favorites(act)
 
         val hadFocus = hasFocus()
         if (hadFocus) act.holdFocus()
@@ -162,23 +169,25 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
         gridTiles.clear()
         val b = GlassView(act, g.bandRadius, continuous = true, role = GlassView.Role.FAVORITES)
         band = b
-        content.place(b, bandLeft, bandTop, bw, bh)
+
+        content.place(b, g.bandLeft, bandTop, g.bw, g.bh)
+        act.back.bandAt(bandTop, g.bh)
         content.addView(grid, LayoutParams(-1, -1))
         favs.forEachIndexed { i, pkg ->
-            val t = tile(pkg, tw, th)
-            b.place(t, favLeft(i), g.pad, tw, th)
+            val t = tile(pkg, g)
+            b.place(t, g.favX(i, favs.size), g.padY, tw, th)
             t.setOnFocusChangeListener { _, has -> if (has) onFavFocus(i, t) }
             favTiles += t
         }
         gridY = g.gridTop
         val rest = Apps.all.filter { it.pkg !in favs && it.pkg !in prefs.hidden && !SeeClap.isSeeClap(it.pkg) }
         rest.forEachIndexed { k, app ->
-            val t = tile(app.pkg, tw, th)
+            val t = tile(app.pkg, g)
             grid.place(t, x0 + (k % n) * step, gridY + (k / n) * rowStep, tw, th)
             t.setOnFocusChangeListener { _, has -> if (has) onGridFocus(k, t) }
             gridTiles += t
         }
-        grid.place(gridName, 0, 0, tw + 120, -2)
+        grid.place(gridName, 0, 0, tw + 160, -2)
         val rows = (rest.size + n - 1) / n
         content.layoutParams = (content.layoutParams as LayoutParams).apply { height = Ui.px(gridY + rows * rowStep + 240) }
 
@@ -197,6 +206,10 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
             shelf.entry()?.requestFocus()
         }
         else if (again != null) again.requestFocus()
+
+        else if (focusedButton != null) focusedButton.requestFocus()
+
+        else if (focusedAt >= 0 && gridTiles.isNotEmpty()) gridTiles[min(focusedAt, gridTiles.lastIndex)].requestFocus()
         else {
             if (state != State.QUIET) setState(State.QUIET, animate = false)
             if (hadFocus) entry()?.requestFocus()
@@ -204,9 +217,8 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
         if (heroPkg !in favs && favs.isNotEmpty()) heroFor(favs[lastFav])
     }
 
-    private fun tile(pkg: String, w: Int, h: Int): TileView = TileView(act, w, h).apply {
-        this.pkg = pkg
-        Banners.get(act, pkg, Ui.px(w * 1.12f), Ui.px(h * 1.12f)) { if (this.pkg == pkg) bitmap = it }
+    private fun tile(pkg: String, g: Grid): TileView = TileView(act, g.tw, g.th).apply {
+        showBanner(pkg, g.lift)
         if (SeeClap.isSeeClap(pkg) && SeeClap.installedPackage(act) == null) badge = act.getString(R.string.install)
         isLongClickable = true
         setOnClickListener { act.open(pkg) }
@@ -283,11 +295,11 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
         setState(State.ALL)
         val row = k / n
         gridName.text = Apps.find(t.pkg)?.label ?: ""
-        gridName.moveTo(x0 + (k % n) * step - 60, gridY + row * rowStep + th + 24)
+        gridName.moveTo(x0 + (k % n) * step - 80, gridY + row * rowStep + th + 32)
         gridName.alpha = 0f
         gridName.glide(alpha = 1f, duration = 160)
 
-        val top = gridY + Grid.GAP + row * rowStep - lift
+        val top = gridY + Grid.SPREAD + row * rowStep - lift
         var s = scroll
         if (row == 0) s = 0f
         else {
@@ -298,8 +310,14 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
             scroll = s
             slideContent(-(lift + scroll))
         }
-        act.top.fade(scroll == 0f)
     }
+
+    fun tone(f: Float) {
+        gridName.setTextColor(mix(Ui.ink(), Color.WHITE, f))
+        gridName.setShadowLayer(Ui.pxf(10), 0f, Ui.pxf(2), Ui.black(0.55f * f))
+    }
+
+    private inline fun onScreen(change: () -> Unit) { if (act.homeBackdropVisible()) change() }
 
     private fun setState(s: State, animate: Boolean = true) {
         if (s == state && animate) return
@@ -313,8 +331,10 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
                 grid.glide(ty = 0f, duration = 420)
                 b.glide(alpha = 1f)
                 gridName.glide(alpha = 0f, duration = 120)
-                act.back.animateTo(blur = 0f, dim = 0f, bottom = 1f, left = 0f)
-                act.top.fade(true)
+                onScreen {
+                    act.back.animateTo(blur = 0f, dim = 0f, bottom = 1f, left = 0f)
+                    act.top.fade(true)
+                }
                 dots.glide(alpha = 1f)
                 showRestInfo()
                 restartTicker()
@@ -324,16 +344,19 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
                 info.visibility = View.VISIBLE
                 info.glide(alpha = 1f, ty = 0f, duration = 240)
                 infoButtons.show(true, 240)
-                act.back.animateTo(left = 1f)
+                onScreen { act.back.animateTo(left = 1f) }
                 stopTicker()
             }
             State.ALL -> {
                 scroll = 0f
                 slideContent(-lift.toFloat())
 
-                grid.glide(ty = Grid.GAP.toFloat(), duration = 420)
+                grid.glide(ty = Grid.SPREAD.toFloat(), duration = 420)
                 info.show(false, 120)
-                act.back.animateTo(blur = 1f, dim = 0.5f, bottom = 0f, left = 0f, duration = 380)
+                onScreen {
+                    act.top.fade(false)
+                    act.back.animateTo(blur = 1f, dim = Backdrop.APPS_DIM, bottom = 0f, left = 0f, duration = 380)
+                }
                 dots.glide(alpha = 0f)
                 stopTicker()
             }
@@ -405,7 +428,7 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
         if (p == null) {
             showWallpaper()
             showRestInfo()
-            stopTicker()
+            restartTicker()
             return
         }
         dots.index = heroIndex
@@ -416,9 +439,28 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
         else Layers.image(act, url) { layer ->
             if (act.homeBackdropVisible() && current() === p) {
                 if (layer != null) act.backdrop.show(layer) else showWallpaper()
+                preloadNext()
             }
         }
         restartTicker()
+    }
+
+    private fun preloadNext() {
+        if (heroes.size < 2) return
+        val next = heroes[(heroIndex + 1) % heroes.size]
+        next.image?.let { Layers.image(act, it) {} }
+        next.logo?.let { if (logoCache.get(it) == null) loadLogo(it) {} }
+    }
+
+    private fun loadLogo(url: String, done: (Bitmap?) -> Unit) {
+        val app = act.applicationContext
+        Bg.run {
+            val bmp = runCatching { Images.load(app, url, Ui.px(720), alpha = true) }.getOrNull()
+            Bg.main.post {
+                if (bmp != null) logoCache.put(url, bmp)
+                done(bmp)
+            }
+        }
     }
 
     fun refreshWallpaper() {
@@ -440,7 +482,7 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
     private fun showRestInfo() {
         if (state != State.QUIET) return
         val shown = current() != null
-        act.back.animateTo(left = if (shown) 0.75f else 0f)
+        onScreen { act.back.animateTo(left = if (shown) 0.75f else 0f) }
         if (!shown) {
             info.show(false, 160)
             return
@@ -464,19 +506,14 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
         }
         infoLogo.visibility = View.GONE
         infoTitle.visibility = View.INVISIBLE
-        val app = act.applicationContext
-        Bg.run {
-            val bmp = runCatching { Images.load(app, url, Ui.px(720), alpha = true) }.getOrNull()
-            Bg.main.post {
-                if (current() !== p) return@post
-                if (bmp != null) {
-                    logoCache.put(url, bmp)
-                    infoLogo.setImageBitmap(bmp)
-                    infoLogo.visibility = View.VISIBLE
-                    infoTitle.visibility = View.GONE
-                } else {
-                    infoTitle.visibility = View.VISIBLE
-                }
+        loadLogo(url) { bmp ->
+            if (current() !== p) return@loadLogo
+            if (bmp != null) {
+                infoLogo.setImageBitmap(bmp)
+                infoLogo.visibility = View.VISIBLE
+                infoTitle.visibility = View.GONE
+            } else {
+                infoTitle.visibility = View.VISIBLE
             }
         }
     }
@@ -500,7 +537,7 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
         infoMeta.visibility = if (p.meta.isEmpty()) View.GONE else View.VISIBLE
         infoProgress.value = p.progress
         infoProgress.visibility = if (p.progress > 0f) View.VISIBLE else View.GONE
-        infoLeft.text = if (!p.live && p.remainingMin > 0) act.getString(R.string.minutes_left, p.remainingMin) else ""
+        infoLeft.text = if (!p.live && p.remainingMin > 0) act.getString(R.string.time_left, duration(p.remainingMin)) else ""
         infoLeft.visibility = if (infoLeft.text.isEmpty()) View.GONE else View.VISIBLE
         btnPlay.text = act.getString(when {
             p.opensDetails -> R.string.open
@@ -508,20 +545,37 @@ class HomePage(private val act: HomeActivity) : FrameLayout(act), Page {
             else -> R.string.resume
         })
         btnRestart.text = act.getString(R.string.from_start)
-        btnRestart.visibility = if (!p.live && p.restartLink != null) View.VISIBLE else View.GONE
+        val restart = !p.live && p.restartLink != null
+
+        if (!restart && btnRestart.hasFocus()) btnPlay.requestFocus()
+        btnRestart.visibility = if (restart) View.VISIBLE else View.GONE
+    }
+
+    private fun duration(minutes: Int): String {
+        val format = MeasureFormat.getInstance(Locale.getDefault(), MeasureFormat.FormatWidth.SHORT)
+        return listOf(Measure(minutes / 60, MeasureUnit.HOUR), Measure(minutes % 60, MeasureUnit.MINUTE))
+            .filter { it.number != 0 }.joinToString(" ") { format.formatMeasures(it) }
     }
 
     private fun advance(d: Int) {
         val list = heroes
         if (current() == null || list.size < 2) return
         heroIndex = (heroIndex + d + list.size) % list.size
-        heroFor(heroPkg)
+        stopTicker()
+
+        infoTexts.animate().alpha(0f).setInterpolator(Ui.ease).setDuration(Ui.ms(140)).withEndAction {
+            heroFor(heroPkg)
+            infoTexts.animate().alpha(1f).setInterpolator(Ui.ease).setDuration(Ui.ms(360)).start()
+        }.start()
     }
 
     private fun restartTicker() {
         stopTicker()
-        if (act.homeBackdropVisible() && state == State.QUIET && !Ui.reduceMotion && current() != null && heroes.size > 1) postDelayed(ticker, 8000)
+        if (!resumed || !act.homeBackdropVisible() || state != State.QUIET || Ui.reduceMotion) return
+        if (current() != null && heroes.size > 1 || act.top.live.turns) postDelayed(ticker, 8000)
     }
+
+    fun onLiveChange() = restartTicker()
 
     private fun stopTicker() { removeCallbacks(ticker) }
 

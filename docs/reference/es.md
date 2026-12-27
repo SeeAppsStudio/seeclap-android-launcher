@@ -6,7 +6,7 @@ En un televisor o dispositivo con Android TV 7 o posterior, SeeClap Launcher mue
 
 **Downloader by AFTVnews** · Código para introducir en Downloader **`6812755`**. [Instalar con Downloader](https://seeclap.com/es/android-launcher/tv/#downloader)
 
-1. [Descarga SeeClap Launcher 1.0.5 (APK)](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.0.5/seeclap-launcher-8.apk).
+1. [Descarga SeeClap Launcher 1.1.0 (APK)](https://github.com/SeeAppsStudio/seeclap-android-launcher/releases/download/v1.1.0/seeclap-launcher-9.apk).
 2. Si lo has descargado en el televisor, abre el archivo. Si lo has descargado en el ordenador, cópialo a una memoria USB y ábrelo en el televisor con un gestor de archivos.
 3. Si Android bloquea la instalación, abre los ajustes que te ofrece. En Android 8 o posterior, permite **instalar aplicaciones desconocidas** a la app que abre el archivo. En Android 7, activa temporalmente **Orígenes desconocidos** en los ajustes de seguridad.
 4. Vuelve al archivo, confirma **Instalar** y desactiva ese permiso. Abre **SeeClap Launcher** desde las aplicaciones del televisor.
@@ -23,6 +23,15 @@ En un televisor o dispositivo con Android TV 7 o posterior, SeeClap Launcher mue
 
 - Pulsa Izquierda o Derecha para recorrer tus favoritos y OK para abrir uno. Arriba lleva a los programas o controles de reproducción disponibles, o al menú superior si no los hay. Abajo lleva a la cuadrícula de apps.
 - En otra app, mantén pulsado OK o pulsa Menú para añadirla a favoritos, cambiarla de sitio entre los favoritos u ocultarla. Si Android te pide permiso para leer los programas de televisión, concédelo para ver las tarjetas que comparte la app seleccionada.
+- En SeeClap, mantén pulsado OK o pulsa Menú para actualizarla (o abrir su ficha de Google Play o Amazon si la instaló la tienda) y elegir cómo se ven sus programas: **Carrusel**, a pantalla completa, o **Fila**, en pósteres. La misma opción está en **Ajustes › Apariencia** y **Ajustes › SeeClap**.
+
+## Criptos y divisas
+
+No aparece nada hasta que eliges algo. En **Ajustes › Criptos y divisas**, marca las criptomonedas y divisas que quieres seguir. Entonces aparece una cápsula arriba a la izquierda de la pantalla de inicio. Ábrela para ver todo lo que sigues.
+
+**Avisarme** controla los avisos de arriba a la derecha, por ejemplo una criptomoneda que se mueve más de un 5 % en un día. En la edición ligera, **También durante una película** los muestra también sobre otras aplicaciones cuando «Mostrar sobre otras aplicaciones» está activado.
+
+Estos datos son gratuitos. Las divisas cambian unas pocas veces al día. No los uses para decidir una compra o una venta.
 
 ## Liberar espacio
 
@@ -36,7 +45,7 @@ También verás **Abrir el inicio original** si hay otra app de inicio predeterm
 
 ## Privacidad y condiciones de uso
 
-Tus ajustes se guardan en el televisor y Android puede incluirlos en su copia de seguridad. El launcher lee los programas en el televisor. Puede descargar las imágenes por HTTPS y guardarlas en la caché. La edición APK también se conecta a `downloads.seeapps.studio` para instalar y actualizar. El launcher no incluye publicidad ni analítica de uso.
+Tus ajustes se guardan en el televisor y Android puede incluirlos en su copia de seguridad. El launcher lee los programas en el televisor. Puede descargar las imágenes por HTTPS y guardarlas en la caché. La edición APK también se conecta a `downloads.seeapps.studio` para instalar y actualizar. Si sigues criptomonedas o divisas, el televisor pide sus precios directamente a CoinLore (`coinlore.com`) y Frankfurter (`frankfurter.dev`). No se pide nada mientras no marques nada. El launcher no incluye publicidad ni analítica de uso.
 
 La licencia permite el uso personal y no comercial del software sin modificar. Puedes compartir el enlace oficial del proyecto. Para redistribuir el software se requiere autorización previa y por escrito de See Apps Studio. SeeClap permanece en primer lugar. Su tarjeta no se puede mover ni ocultar, y desde el launcher no es posible quitar ni desinstalar SeeClap. Una vez instalada SeeClap, mantenla instalada mientras uses el launcher.
 
